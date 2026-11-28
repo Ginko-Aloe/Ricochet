@@ -24,12 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,13 +37,11 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -91,46 +85,15 @@ fun EcranListe(
     onAnnuler: (Tache) -> Unit,
     onOuvrir: (Tache) -> Unit,
     onNouvelle: () -> Unit,
-    onExporter: () -> Unit,
-    onImporter: () -> Unit,
     modifier: Modifier = Modifier,
-    onExporterCsv: () -> Unit = {},
     onCalendrier: () -> Unit = {},
-    onRappelDuMatin: () -> Unit = {},
-    dernierImport: Instant? = null,
-    onAnnulerImport: () -> Unit = {},
+    onReglages: () -> Unit = {},
     montrerIndiceBalayage: Boolean = false,
     onIndiceBalayageMontre: () -> Unit = {},
 ) {
     val t = rememberTextes()
     val hote = remember { SnackbarHostState() }
     val portee = rememberCoroutineScope()
-    var menuOuvert by remember { mutableStateOf(false) }
-    var confirmerAnnulationImport by remember { mutableStateOf(false) }
-
-    // Revenir avant l'import ecrase ce qui a ete fait depuis : on le dit, et on demande.
-    if (confirmerAnnulationImport && dernierImport != null) {
-        AlertDialog(
-            onDismissRequest = { confirmerAnnulationImport = false },
-            title = { Text(stringResource(R.string.annuler_import_titre)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.annuler_import_texte,
-                        libelleDate(t, dernierImport).replaceFirstChar { it.lowercase(t.locale) },
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { confirmerAnnulationImport = false; onAnnulerImport() }) {
-                    Text(stringResource(R.string.revenir_en_arriere))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmerAnnulationImport = false }) { Text(stringResource(R.string.garder)) }
-            },
-        )
-    }
 
     /**
      * Accomplir, puis offrir de revenir en arriere. L'annulation n'est pas un
@@ -159,37 +122,8 @@ fun EcranListe(
                     IconButton(onClick = onCalendrier) {
                         Icon(painterResource(R.drawable.ic_calendrier), contentDescription = stringResource(R.string.calendrier))
                     }
-                    TextButton(onClick = { menuOuvert = true }) { Text(stringResource(R.string.donnees)) }
-                    DropdownMenu(
-                        expanded = menuOuvert,
-                        onDismissRequest = { menuOuvert = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.exporter)) },
-                            onClick = { menuOuvert = false; onExporter() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.importer)) },
-                            onClick = { menuOuvert = false; onImporter() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.exporter_csv)) },
-                            onClick = { menuOuvert = false; onExporterCsv() },
-                        )
-                        // Seulement s'il reste un import a annuler.
-                        if (dernierImport != null) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.annuler_import)) },
-                                onClick = { menuOuvert = false; confirmerAnnulationImport = true },
-                            )
-                        }
-                        // Un reglage plutot qu'une donnee, mais un ecran de reglages
-                        // pour lui seul serait bien vide : il se range a la fin du menu.
-                        HorizontalDivider()
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.rappel_du_matin_menu)) },
-                            onClick = { menuOuvert = false; onRappelDuMatin() },
-                        )
+                    IconButton(onClick = onReglages) {
+                        Icon(painterResource(R.drawable.ic_reglages), contentDescription = stringResource(R.string.reglages))
                     }
                 },
             )
@@ -426,7 +360,7 @@ private fun tachesExemple(maintenant: Instant): List<Tache> = listOf(
 private fun ApercuEcranListe() {
     val maintenant = Instant.parse("2026-11-02T12:00:00Z")
     RicochetTheme {
-        EcranListe(tachesExemple(maintenant), maintenant, {}, {}, {}, {}, {}, {})
+        EcranListe(tachesExemple(maintenant), maintenant, {}, {}, {}, {})
     }
 }
 
@@ -434,6 +368,6 @@ private fun ApercuEcranListe() {
 @Composable
 private fun ApercuListeVide() {
     RicochetTheme {
-        EcranListe(emptyList(), Instant.parse("2026-11-02T12:00:00Z"), {}, {}, {}, {}, {}, {})
+        EcranListe(emptyList(), Instant.parse("2026-11-02T12:00:00Z"), {}, {}, {}, {})
     }
 }

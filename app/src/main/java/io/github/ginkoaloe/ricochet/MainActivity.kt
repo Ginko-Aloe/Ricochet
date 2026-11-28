@@ -36,6 +36,7 @@ import io.github.ginkoaloe.ricochet.ui.EcranDetail
 import io.github.ginkoaloe.ricochet.ui.EcranEdition
 import io.github.ginkoaloe.ricochet.ui.EcranHistorique
 import io.github.ginkoaloe.ricochet.ui.EcranListe
+import io.github.ginkoaloe.ricochet.ui.EcranReglages
 import io.github.ginkoaloe.ricochet.ui.EtatTaches
 import io.github.ginkoaloe.ricochet.ui.theme.RicochetTheme
 import kotlinx.serialization.Serializable
@@ -113,6 +114,8 @@ private const val INDICE_BALAYAGE_VU = "indice_balayage_vu"
 
 @Serializable private data object VersCalendrier
 
+@Serializable private data object VersReglages
+
 /**
  * La navigation : liste → detail → edition, detail → historique, et liste →
  * calendrier → detail. Navigation Compose fournit la pile, le retour systeme et le
@@ -137,6 +140,9 @@ private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: (
     }
 
     val reglages = remember { reglages(contexte) }
+    // Les preferences ne previennent pas quand elles changent : l'ecran des reglages
+    // lit cet etat-ci, tenu a jour a chaque modification.
+    var rappelDuMatin by remember { mutableStateOf(reglages.heureDuMatin.takeIf { reglages.rappelDuMatin }) }
     var regleRappelDuMatin by remember { mutableStateOf(false) }
     if (regleRappelDuMatin) {
         DialogueRappelDuMatin(
@@ -145,6 +151,7 @@ private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: (
             onValider = { actif, heure ->
                 reglages.rappelDuMatin = actif
                 reglages.heureDuMatin = heure
+                rappelDuMatin = heure.takeIf { actif }
                 RappelDuMatin.planifier(contexte)
                 regleRappelDuMatin = false
             },
@@ -197,19 +204,8 @@ private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: (
                 onAnnuler = etat::annulerDernier,
                 onOuvrir = { navigation.navigate(VersDetail(it.id)) },
                 onNouvelle = { navigation.navigate(VersEdition()) },
-                onExporter = { exporter.launch("ricochet-${LocalDate.now()}.zip") },
-                onImporter = { importer.launch(arrayOf("application/zip", "*/*")) },
-                onExporterCsv = { exporterCsv.launch("ricochet-historique-${LocalDate.now()}.csv") },
                 onCalendrier = { navigation.navigate(VersCalendrier) },
-                onRappelDuMatin = { regleRappelDuMatin = true },
-                dernierImport = etat.dernierImport,
-                onAnnulerImport = {
-                    contexte.annoncer(
-                        runCatching { etat.annulerDernierImport() },
-                        R.string.import_annule,
-                        R.string.echec_annulation,
-                    )
-                },
+                onReglages = { navigation.navigate(VersReglages) },
                 montrerIndiceBalayage = indiceBalayageAMontrer,
                 onIndiceBalayageMontre = {
                     preferences.edit().putBoolean(INDICE_BALAYAGE_VU, true).apply()
@@ -263,6 +259,25 @@ private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: (
                     onRetour = { navigation.popBackStack() },
                 )
             }
+        }
+
+        composable<VersReglages> {
+            EcranReglages(
+                rappelDuMatin = rappelDuMatin,
+                onRappelDuMatin = { regleRappelDuMatin = true },
+                onExporter = { exporter.launch("ricochet-${LocalDate.now()}.zip") },
+                onImporter = { importer.launch(arrayOf("application/zip", "*/*")) },
+                onExporterCsv = { exporterCsv.launch("ricochet-historique-${LocalDate.now()}.csv") },
+                dernierImport = etat.dernierImport,
+                onAnnulerImport = {
+                    contexte.annoncer(
+                        runCatching { etat.annulerDernierImport() },
+                        R.string.import_annule,
+                        R.string.echec_annulation,
+                    )
+                },
+                onRetour = { navigation.popBackStack() },
+            )
         }
 
         composable<VersCalendrier> {

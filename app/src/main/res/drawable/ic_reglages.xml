@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Engrenage de la barre de la liste : ouvre les réglages. Huit dents, au trait comme le calendrier. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M10.31,5.21L10.59,2.61L13.41,2.61L13.69,5.21L15.61,6L17.64,4.36L19.64,6.36L18,8.39L18.79,10.31L21.39,10.59L21.39,13.41L18.79,13.69L18,15.61L19.64,17.64L17.64,19.64L15.61,18L13.69,18.79L13.41,21.39L10.59,21.39L10.31,18.79L8.39,18L6.36,19.64L4.36,17.64L6,15.61L5.21,13.69L2.61,13.41L2.61,10.59L5.21,10.31L6,8.39L4.36,6.36L6.36,4.36L8.39,6z M12,9a3,3 0,1 0,0.01 0z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
