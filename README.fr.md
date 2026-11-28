@@ -29,8 +29,9 @@ dimanche sur deux — Ricochet fait aussi des **rendez-vous**.
 
 - **Deux sortes de rappels**
   - **Ricochet** : dû une période après la dernière fois. Des périodes d'une heure à
-    plusieurs semaines : une pilule toutes les 8 heures comme un appel tous les
-    quinze jours.
+    plusieurs mois : une pilule toutes les 8 heures comme un filtre à changer tous
+    les 3 mois. Un mois est un mois du calendrier : fait le 31 janvier, dû le
+    dernier jour de février.
   - **Rendez-vous** : à dates fixes — jours de la semaine, jours du mois (le 31 tombe
     sur le dernier jour des mois plus courts), le premier lundi ou le dernier
     vendredi, ou une date annuelle ; toutes les N semaines, mois ou années ; à
@@ -40,6 +41,9 @@ dimanche sur deux — Ricochet fait aussi des **rendez-vous**.
   adaptatif. **Balayer une carte la marque faite**, avec *Annuler*.
 - **Un écran de détail** avec la photo en plein écran, le rythme, la prochaine
   échéance et un grand bouton *Fait*.
+- **Décaler une échéance**, plus tôt ou plus tard — en heures ou en jours —, depuis la
+  tâche ou sa notification, jusqu'à ce qu'elle soit faite ; ou **sauter un
+  rendez-vous** quand on est absent. Les deux figurent dans l'historique.
 - **L'historique** de chaque accomplissement, son avance ou son retard, et ses
   corrections : rattraper un oubli, changer une date, retirer une erreur.
 - **Un calendrier du mois** montrant ce qui vient — ricochets projetés compris — et
@@ -49,6 +53,9 @@ dimanche sur deux — Ricochet fait aussi des **rendez-vous**.
   15 minutes et 12 heures.
 - **Un rappel du matin**, si on l'active : à l'heure choisie, une notification
   liste ce qui est en retard et ce qui tombe dans la journée.
+- **Une journée qui peut commencer après minuit** : réglée à 3 h, ce qu'on fait à
+  1 h compte encore pour la veille — au calendrier, dans « Demain » et dans le rappel
+  du matin.
 - **Sauvegarde** dans une archive zip des tâches et de leurs photos, rangée où l'on
   veut, et **export de l'historique en CSV**.
 - **Français et anglais**, selon la langue du téléphone — ou choisie pour Ricochet

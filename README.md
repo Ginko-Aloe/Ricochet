@@ -27,7 +27,9 @@ Sunday — Ricochet also does **appointments**.
 
 - **Two kinds of reminders**
   - **Ricochet**: due one period after it was last done. Periods from one hour to
-    many weeks, so it fits a pill every 8 hours as well as a call every fortnight.
+    several months, so it fits a pill every 8 hours as well as a filter to change
+    every 3 months. A month is a calendar month: done on January 31, due on the last
+    day of February.
   - **Appointment**: on fixed dates — weekdays, days of the month (the 31st falls on
     the last day of shorter months), the first Monday or last Friday, or a yearly
     date; every N weeks, months or years; at a time of your choice. Doing it a bit
@@ -37,6 +39,9 @@ Sunday — Ricochet also does **appointments**.
   **Swipe a card to mark it done**, with *Undo*.
 - **A detail screen** with the photo full-screen, the rhythm, the next due date and
   a large *Done* button.
+- **Move a due date** earlier or later — by hours or days — from the task or from
+  its notification, until it is next done; or **skip one appointment** when you are
+  away. Both show in the history.
 - **History** of every completion, how early or late it was, and corrections:
   add a forgotten one, change a date, remove a mistake.
 - **A month calendar** showing what is coming — projected ricochets included — and
@@ -46,6 +51,9 @@ Sunday — Ricochet also does **appointments**.
   12 hours.
 - **A morning summary**, if you turn it on: at the time of your choice, one
   notification lists what is overdue and what is due today.
+- **Your day can start after midnight**: set it to 3 a.m., and what you do at 1 a.m.
+  still counts for the day before — in the calendar, in "Tomorrow" and in the
+  morning summary.
 - **Backup** as a zip archive of tasks and photos, saved wherever you choose, and an
   **export of the history as CSV**.
 - **English and French**, following your phone's language — or chosen for Ricochet

@@ -4,7 +4,7 @@
 
 <p><b>Deux sortes de rappels</b></p>
 <ul>
-<li><b>Ricochet</b> : dû une période après la dernière fois, d'une heure à plusieurs semaines — une pilule toutes les 8 heures comme un appel tous les quinze jours.</li>
+<li><b>Ricochet</b> : dû une période après la dernière fois, d'une heure à plusieurs mois — une pilule toutes les 8 heures comme un filtre à changer tous les 3 mois.</li>
 <li><b>Rendez-vous</b> : jours de la semaine, jours du mois, le premier lundi ou le dernier vendredi, ou une date annuelle ; toutes les N semaines, mois ou années ; à l'heure choisie. Le faire un peu en avance compte pour la date qui vient. Les dates manquées sont pardonnées, ou comptées si on préfère.</li>
 </ul>
 
@@ -14,7 +14,9 @@
 <li>Un écran de détail avec la photo en plein écran.</li>
 <li>L'historique de chaque accomplissement, son avance ou son retard, avec corrections.</li>
 <li>Un calendrier du mois : ce qui vient, et ce qui a été fait.</li>
-<li>Des notifications à l'heure exacte, avec une action Fait et un report.</li>
+<li>Des notifications à l'heure exacte, avec une action Fait et un report, et si on le souhaite un rappel du matin avec les tâches de la journée.</li>
+<li>Décaler une échéance, plus tôt ou plus tard, ou sauter un rendez-vous — les vacances arrivent.</li>
+<li>Une journée qui peut commencer après minuit : réglée à 3 h, ce qu'on fait à 1 h compte encore pour la veille.</li>
 <li>Sauvegarde dans une archive zip, et export de l'historique en CSV.</li>
 <li>En français et en anglais.</li>
 </ul>

@@ -1,0 +1,1 @@
+Move a due date earlier or later, from the task or its notification; skip one appointment. Ricochets every N months. A morning summary of the day's tasks. Choose when your day starts (after midnight for night owls). New Settings screen, with version and source code. Due dates count in days from tomorrow on, and scrolling no longer marks tasks done by mistake.
