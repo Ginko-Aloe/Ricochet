@@ -28,18 +28,37 @@ internal class Suivi(
     private val rendezVous: Rythme.RendezVous,
     creee: Instant,
     historique: List<Instant>,
+    private val decalage: Decalage? = null,
 ) {
     private val iterateur = rendezVous
         .occurrences(rendezVous.reference?.atStartOfDay(rendezVous.zone)?.toInstant() ?: creee)
         .iterator()
     private val vues = ArrayList<Instant>()
 
-    /** La [rang]-ieme occurrence du calendrier, en partant de 0. */
+    /** La [rang]-ieme occurrence **du calendrier**, en partant de 0, sans decalage. */
     @Synchronized
-    fun occurrence(rang: Int): Instant {
+    fun naturelle(rang: Int): Instant {
         while (vues.size <= rang) vues += iterateur.next()
         return vues[rang]
     }
+
+    /**
+     * La [rang]-ieme occurrence **telle qu'elle tombe** : a sa date du calendrier, ou a
+     * celle ou on l'a decalee. Le decalage restant borne entre ses voisines, l'ordre des
+     * occurrences ne change pas.
+     */
+    fun occurrence(rang: Int): Instant =
+        naturelle(rang).let { if (it == decalage?.de) decalage.vers else it }
+
+    /** Le rang de l'occurrence du calendrier qui tombe a [instant], s'il y en a une. */
+    fun rangDe(instant: Instant): Int? {
+        var k = 0
+        while (naturelle(k).isBefore(instant)) k++
+        return k.takeIf { naturelle(it) == instant }
+    }
+
+    /** Le rang de l'occurrence decalee, ou `null` s'il n'y en a pas, ou plus. */
+    val rangDecale: Int? = decalage?.let { rangDe(it.de) }
 
     /**
      * Pour chaque accomplissement, dans l'ordre chronologique, le rang de l'occurrence
@@ -60,7 +79,10 @@ internal class Suivi(
             p = soldee + 1
             quand to soldee
         }
-        prochaine = p
+        // Decaler une occurrence manquee, c'est lui donner un nouveau rendez-vous : en mode
+        // absorbe, les oublis d'avant sont pardonnes, comme le ferait un Fait.
+        val decalee = rangDecale
+        prochaine = if (decalee != null && !rendezVous.tenirLeCompteDesOublis) maxOf(p, decalee) else p
     }
 
     /** Le rang de l'occurrence la plus proche de [instant] ; a egalite, la suivante. */

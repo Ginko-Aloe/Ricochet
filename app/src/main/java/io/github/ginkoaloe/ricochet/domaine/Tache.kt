@@ -31,6 +31,7 @@ import kotlin.time.toKotlinDuration
  * @property historique tous les accomplissements. L'ordre n'a pas d'importance :
  *   c'est toujours le plus recent qui fait foi, ce qui rend l'import de sauvegarde
  *   et la saisie retroactive sans danger.
+ * @property decalage le dernier [Decalage] demande, actif ou non : voir [echeance].
  */
 data class Tache(
     val nom: String,
@@ -39,6 +40,7 @@ data class Tache(
     val image: String? = null,
     val creee: Instant = Instant.now(),
     val id: String = UUID.randomUUID().toString(),
+    val decalage: Decalage? = null,
 ) {
     /** Un Ricochet de [periode] : la forme la plus courante, et la plus ancienne. */
     constructor(
@@ -67,19 +69,29 @@ data class Tache(
 
     /** Ce que l'historique a solde, pour un Rendez-vous. Calcule a la demande, une fois. */
     internal val suivi: Suivi? by lazy {
-        (rythme as? Rythme.RendezVous)?.let { Suivi(it, creee, historique) }
+        (rythme as? Rythme.RendezVous)?.let { Suivi(it, creee, historique, decalage) }
     }
 
     /**
      * L'instant ou la tache redevient due : une periode apres le dernier
      * accomplissement pour un Ricochet, la premiere occurrence non soldee pour un
-     * Rendez-vous.
+     * Rendez-vous — ou la ou un [Decalage] l'a deplace.
+     *
+     * Un decalage ne vaut que pour l'echeance qu'il visait : des que le rythme en donne
+     * une autre (un Fait, une periode changee), il s'efface de lui-meme ; il revit si
+     * l'on retire ce Fait. Pour un Rendez-vous, voir [Suivi].
      */
     val echeance: Instant
         get() = when (rythme) {
-            is Rythme.Ricochet -> rythme.periode.apres(depuis, rythme.zone)
+            is Rythme.Ricochet -> echeanceNaturelle.let { naturelle ->
+                decalage?.takeIf { it.de == naturelle }?.vers ?: naturelle
+            }
             is Rythme.RendezVous -> suivi!!.let { it.occurrence(it.prochaine) }
         }
+
+    /** L'echeance d'un Ricochet selon son seul rythme, sans decalage. */
+    internal val echeanceNaturelle: Instant
+        get() = (rythme as Rythme.Ricochet).let { it.periode.apres(depuis, it.zone) }
 
     /**
      * La duree typique entre deux echeances : de quoi proportionner un report.

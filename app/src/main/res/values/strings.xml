@@ -102,6 +102,18 @@
     <string name="aide_historique_ricochet">Tap a row to change its date or remove it. Gaps are measured with the current period: %1$s.</string>
     <string name="aide_historique_rendez_vous">Tap a row to change its date or remove it. Gaps are measured with the current calendar: %1$s.</string>
 
+    <!-- Décalage d'une échéance -->
+    <string name="decaler">Reschedule</string>
+    <string name="decaler_titre">Move the due date</string>
+    <string name="sans_decalage">No change</string>
+    <string name="plus_tot">Earlier</string>
+    <string name="plus_tard">Later</string>
+    <string name="nouvelle_echeance">New due date: %1$s</string>
+    <string name="decalee_au">Moved to %1$s</string>
+    <string name="annuler_decalage">Undo the move</string>
+    <string name="decalage_impossible">Not past the neighbouring appointment.</string>
+    <string name="date_et_heure">%1$s at %2$s</string>
+
     <!-- Calendrier -->
     <string name="aujourd_hui">Today</string>
     <string name="demain">Tomorrow</string>

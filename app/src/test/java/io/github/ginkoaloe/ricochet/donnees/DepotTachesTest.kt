@@ -1,6 +1,7 @@
 package io.github.ginkoaloe.ricochet.donnees
 
 import io.github.ginkoaloe.ricochet.domaine.Calendrier
+import io.github.ginkoaloe.ricochet.domaine.Decalage
 import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Position
 import io.github.ginkoaloe.ricochet.domaine.Rythme
@@ -102,6 +103,16 @@ class DepotTachesTest {
         depot.enregistrer(listOf(Tache("Pilule", 8.hours, listOf(lundiMidi))))
 
         assertEquals(Rythme.Ricochet(8.hours), depot.charger().single().rythme)
+    }
+
+    @Test
+    fun `un decalage survit au stockage`() {
+        val decalage = Decalage(lundiMidi.plusSeconds(3 * 86400), lundiMidi.plusSeconds(5 * 86400))
+        depot.enregistrer(listOf(Tache("Arroser", Rythme.Ricochet(3.days), listOf(lundiMidi), creee = lundiMidi, decalage = decalage)))
+
+        val relue = depot.charger().single()
+        assertEquals(decalage, relue.decalage)
+        assertEquals(lundiMidi.plusSeconds(5 * 86400), relue.echeance)
     }
 
     @Test

@@ -28,6 +28,9 @@ import java.time.Instant
 object Rappels {
 
     const val CANAL = "echeances"
+
+    /** L'identifiant de la tache a decaler, porte par l'intention qui ouvre l'application. */
+    const val EXTRA_DECALER = "io.github.ginkoaloe.ricochet.DECALER"
     private const val GROUPE = "io.github.ginkoaloe.ricochet.ECHEANCES"
     private const val ID_RESUME = 1
 
@@ -64,6 +67,9 @@ object Rappels {
                 libelleDeReport(t, tache.intervalle),
                 action(contexte, RecepteurRappel.ACTION_REPORT, tache.id),
             )
+            // La troisieme et derniere action qu'Android montre : elle demande a choisir
+            // de combien decaler, donc elle ouvre l'application plutot que d'agir seule.
+            .addAction(0, t.texte(R.string.decaler), ouvrirDecalage(contexte, tache.id))
             .build()
 
         val resume = NotificationCompat.Builder(contexte, CANAL)
@@ -106,6 +112,17 @@ object Rappels {
             0,
             Intent(contexte, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    /** Ouvre l'application sur la tache, saisie du decalage deja affichee. */
+    private fun ouvrirDecalage(contexte: Context, idTache: String): PendingIntent =
+        PendingIntent.getActivity(
+            contexte,
+            (EXTRA_DECALER + idTache).hashCode(),
+            Intent(contexte, MainActivity::class.java)
+                .putExtra(EXTRA_DECALER, idTache)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 

@@ -1,6 +1,7 @@
 package io.github.ginkoaloe.ricochet.ui
 
 import android.app.Activity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,10 +21,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -35,8 +39,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -52,11 +59,14 @@ import androidx.core.view.WindowCompat
 import io.github.ginkoaloe.ricochet.R
 import io.github.ginkoaloe.ricochet.domaine.Rythme
 import io.github.ginkoaloe.ricochet.domaine.Tache
+import io.github.ginkoaloe.ricochet.domaine.annulerDecalage
+import io.github.ginkoaloe.ricochet.domaine.decalageActif
 import io.github.ginkoaloe.ricochet.domaine.etatEcheance
 import io.github.ginkoaloe.ricochet.ui.theme.OcreClair
 import io.github.ginkoaloe.ricochet.ui.theme.RicochetTheme
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.ZoneId
 import kotlin.time.Duration.Companion.days
 import kotlin.time.toJavaDuration
 
@@ -78,13 +88,25 @@ fun EcranDetail(
     onEditer: () -> Unit,
     onHistorique: () -> Unit,
     onRetour: () -> Unit,
+    onDecaler: (Tache) -> Unit,
     modifier: Modifier = Modifier,
+    ouvrirDecalage: Boolean = false,
 ) {
     val t = rememberTextes()
     val image by imageDeTache(tache.image)
     val hote = remember { SnackbarHostState() }
     val portee = rememberCoroutineScope()
     val etat = tache.etatEcheance(maintenant)
+    // Ouverte d'emblee quand on arrive par l'action « Décaler » d'une notification.
+    var decalage by rememberSaveable(tache.id) { mutableStateOf(ouvrirDecalage) }
+    if (decalage) {
+        DialogueDecalage(
+            tache = tache,
+            maintenant = maintenant,
+            onValider = { onDecaler(it); decalage = false },
+            onAbandon = { decalage = false },
+        )
+    }
 
     // Sur une photo, le texte est blanc sous un voile sombre, quel que soit le mode :
     // c'est la photo qui fait le fond. Sans photo, on revient aux couleurs du theme.
@@ -172,6 +194,19 @@ fun EcranDetail(
                     Cadre(libelleRythme(t, tache.rythme), encre, surPhoto)
                     Cadre(if (tache.rythme is Rythme.RendezVous) tache.libelleEcheance(t, maintenant) else etat.libelle(t), if (etat.estPressant) urgence else encre, surPhoto)
                 }
+                tache.decalageActif?.let { decale ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = libelleDecalee(t, decale.vers, ZoneId.systemDefault()),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = encreDiscrete,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        TextButton(onClick = { onDecaler(tache.annulerDecalage()) }) {
+                            Text(stringResource(R.string.annuler_decalage), color = encre)
+                        }
+                    }
+                }
                 Spacer(Modifier.height(12.dp))
                 Text(
                     text = tache.libelleDernierAccomplissement(t, maintenant),
@@ -183,23 +218,32 @@ fun EcranDetail(
                     Text(stringResource(R.string.voir_historique), color = encreDiscrete)
                 }
                 Spacer(Modifier.height(12.dp))
-                Button(
-                    onClick = {
-                        onAccomplir(tache)
-                        portee.launch {
-                            val reponse = hote.showSnackbar(
-                                message = t.texte(R.string.tache_accomplie, tache.nom),
-                                actionLabel = t.texte(R.string.annuler),
-                                duration = SnackbarDuration.Long,
-                            )
-                            if (reponse == SnackbarResult.ActionPerformed) onAnnuler(tache)
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                ) {
-                    Text(stringResource(R.string.fait), style = MaterialTheme.typography.titleMedium)
+                // « Fait » reste l'action principale ; « Décaler » l'accompagne, en retrait.
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(
+                        onClick = { decalage = true },
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = encre),
+                        border = BorderStroke(1.dp, encre.copy(alpha = 0.6f)),
+                        modifier = Modifier.weight(1f).height(56.dp),
+                    ) {
+                        Text(stringResource(R.string.decaler), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    }
+                    Button(
+                        onClick = {
+                            onAccomplir(tache)
+                            portee.launch {
+                                val reponse = hote.showSnackbar(
+                                    message = t.texte(R.string.tache_accomplie, tache.nom),
+                                    actionLabel = t.texte(R.string.annuler),
+                                    duration = SnackbarDuration.Long,
+                                )
+                                if (reponse == SnackbarResult.ActionPerformed) onAnnuler(tache)
+                            }
+                        },
+                        modifier = Modifier.weight(2f).height(56.dp),
+                    ) {
+                        Text(stringResource(R.string.fait), style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             }
         }
@@ -252,7 +296,7 @@ private fun ApercuDetail() {
         EcranDetail(
             tache = Tache("Arroser le ficus", 3.days, listOf(maintenant.minus(5.days.toJavaDuration()))),
             maintenant = maintenant,
-            onAccomplir = {}, onAnnuler = {}, onEditer = {}, onHistorique = {}, onRetour = {},
+            onAccomplir = {}, onAnnuler = {}, onEditer = {}, onHistorique = {}, onRetour = {}, onDecaler = {},
         )
     }
 }

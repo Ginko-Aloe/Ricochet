@@ -106,6 +106,18 @@
     <string name="aide_historique_ricochet">Touchez une ligne pour corriger sa date ou la retirer. Écarts mesurés avec la période actuelle : %1$s.</string>
     <string name="aide_historique_rendez_vous">Touchez une ligne pour corriger sa date ou la retirer. Écarts mesurés avec le calendrier actuel : %1$s.</string>
 
+    <!-- Décalage d'une échéance -->
+    <string name="decaler">Décaler</string>
+    <string name="decaler_titre">Décaler l\'échéance</string>
+    <string name="sans_decalage">Sans décalage</string>
+    <string name="plus_tot">Plus tôt</string>
+    <string name="plus_tard">Plus tard</string>
+    <string name="nouvelle_echeance">Nouvelle échéance : %1$s</string>
+    <string name="decalee_au">Décalée au %1$s</string>
+    <string name="annuler_decalage">Annuler le décalage</string>
+    <string name="decalage_impossible">Pas au-delà du rendez-vous voisin.</string>
+    <string name="date_et_heure">%1$s à %2$s</string>
+
     <!-- Calendrier -->
     <string name="aujourd_hui">Aujourd\'hui</string>
     <string name="demain">Demain</string>

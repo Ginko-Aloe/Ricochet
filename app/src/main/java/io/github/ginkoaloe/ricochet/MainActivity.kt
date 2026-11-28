@@ -2,6 +2,7 @@ package io.github.ginkoaloe.ricochet
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Toast
@@ -42,6 +43,10 @@ import java.time.Instant
 import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
+
+    /** La tache dont une notification a demande le decalage, le temps d'y conduire. */
+    private var aDecaler by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -49,13 +54,23 @@ class MainActivity : ComponentActivity() {
         // Les alarmes se perdent quand on force l'arret de l'application : chaque
         // ouverture repose donc celle du matin. Sans effet si le rappel est coupe.
         RappelDuMatin.planifier(this)
+        if (savedInstanceState == null) aDecaler = intent.getStringExtra(Rappels.EXTRA_DECALER)
 
         setContent {
             RicochetTheme {
                 DemanderLesNotifications()
-                Application(remember { EtatTaches(applicationContext) })
+                Application(
+                    etat = remember { EtatTaches(applicationContext) },
+                    aDecaler = aDecaler,
+                    onDecalageOuvert = { aDecaler = null },
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        aDecaler = intent.getStringExtra(Rappels.EXTRA_DECALER)
     }
 }
 
@@ -88,7 +103,8 @@ private const val INDICE_BALAYAGE_VU = "indice_balayage_vu"
 
 @Serializable private data object VersListe
 
-@Serializable private data class VersDetail(val id: String)
+/** [decaler] ouvre d'emblee la saisie du decalage : l'action d'une notification. */
+@Serializable private data class VersDetail(val id: String, val decaler: Boolean = false)
 
 /** [id] vaut `null` pour une creation. */
 @Serializable private data class VersEdition(val id: String? = null)
@@ -103,9 +119,15 @@ private const val INDICE_BALAYAGE_VU = "indice_balayage_vu"
  * retour predictif.
  */
 @Composable
-private fun Application(etat: EtatTaches) {
+private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: () -> Unit) {
     val navigation = rememberNavController()
     val contexte = LocalContext.current
+
+    LaunchedEffect(aDecaler) {
+        if (aDecaler == null) return@LaunchedEffect
+        navigation.navigate(VersDetail(aDecaler, decaler = true)) { launchSingleTop = true }
+        onDecalageOuvert()
+    }
 
     // Un etat d'interface, pas une donnee : il vit dans les preferences, hors de
     // taches.json, et n'entre donc pas dans l'archive d'export.
@@ -197,7 +219,8 @@ private fun Application(etat: EtatTaches) {
         }
 
         composable<VersDetail> { entree ->
-            AvecTache(etat, entree.toRoute<VersDetail>().id, navigation) { tache ->
+            val route = entree.toRoute<VersDetail>()
+            AvecTache(etat, route.id, navigation) { tache ->
                 EcranDetail(
                     tache = tache,
                     maintenant = Instant.now(),
@@ -206,6 +229,10 @@ private fun Application(etat: EtatTaches) {
                     onEditer = { navigation.navigate(VersEdition(tache.id)) },
                     onHistorique = { navigation.navigate(VersHistorique(tache.id)) },
                     onRetour = { navigation.popBackStack() },
+                    // Un decalage ne touche pas a l'historique, mais rend la tache non due :
+                    // c'est une correction, qui retire au besoin la notification.
+                    onDecaler = etat::corriger,
+                    ouvrirDecalage = route.decaler,
                 )
             }
         }

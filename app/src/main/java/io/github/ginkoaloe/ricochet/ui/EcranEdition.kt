@@ -167,9 +167,12 @@ fun EcranEdition(
                                 depotImages.supprimer(tache.image)
                             }
                             val rythme = rythmeFinal(rythmeSaisi!!)
+                            // Un autre rythme, une autre echeance : le decalage n'a plus d'objet.
                             onEnregistrer(
-                                tache?.copy(nom = nom.trim(), rythme = rythme, image = image)
-                                    ?: Tache(nom = nom.trim(), rythme = rythme, image = image)
+                                tache?.copy(
+                                    nom = nom.trim(), rythme = rythme, image = image,
+                                    decalage = tache.decalage.takeIf { rythme == tache.rythme },
+                                ) ?: Tache(nom = nom.trim(), rythme = rythme, image = image)
                             )
                         },
                     ) { Text(stringResource(R.string.enregistrer)) }

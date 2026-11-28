@@ -1,6 +1,7 @@
 package io.github.ginkoaloe.ricochet.donnees
 
 import io.github.ginkoaloe.ricochet.domaine.Calendrier
+import io.github.ginkoaloe.ricochet.domaine.Decalage
 import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Position
 import io.github.ginkoaloe.ricochet.domaine.Rythme
@@ -40,7 +41,12 @@ internal data class TacheEnregistree(
     val image: String? = null,
     /** Absent des fichiers ecrits avant l'introduction de la date de creation. */
     val creee: String? = null,
+    /** L'echeance deplacee a la main, si on l'a fait : `{"de": …, "vers": …}`. */
+    val decalage: DecalageEnregistre? = null,
 )
+
+@Serializable
+internal data class DecalageEnregistre(val de: String, val vers: String)
 
 /**
  * Un Rendez-vous sur le disque, a plat et lisible : `"calendrier": "mois"`,
@@ -73,6 +79,7 @@ internal fun Tache.enregistrable(): TacheEnregistree = TacheEnregistree(
     historique = historique.map { it.toString() },
     image = image,
     creee = creee.toString(),
+    decalage = decalage?.let { DecalageEnregistre(it.de.toString(), it.vers.toString()) },
 )
 
 private fun Rythme.RendezVous.enregistrable(): RendezVousEnregistre {
@@ -115,6 +122,7 @@ internal fun TacheEnregistree.versDomaine(): Tache {
         // ce qui lui donne une periode de repit plutot qu'un retard fictif.
         creee = creee?.let(Instant::parse) ?: accomplissements.minOrNull() ?: Instant.now(),
         id = id,
+        decalage = decalage?.let { Decalage(Instant.parse(it.de), Instant.parse(it.vers)) },
     )
 }
 
