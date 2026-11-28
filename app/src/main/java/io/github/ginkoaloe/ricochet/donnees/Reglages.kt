@@ -1,6 +1,7 @@
 package io.github.ginkoaloe.ricochet.donnees
 
 import android.content.SharedPreferences
+import io.github.ginkoaloe.ricochet.domaine.ChangementDeJour
 import java.time.LocalTime
 
 /**
@@ -26,11 +27,17 @@ class Reglages(private val preferences: SharedPreferences) {
 
     /**
      * L'heure a laquelle une journee commence, minuit par defaut. En minutes depuis
-     * minuit, comme l'heure du matin. Voir [io.github.ginkoaloe.ricochet.domaine.ChangementDeJour].
+     * minuit, comme l'heure du matin.
+     *
+     * L'ecrire la pose aussitot dans [ChangementDeJour], que le domaine lit : sans quoi
+     * le nouveau reglage n'aurait d'effet qu'au prochain chargement des taches.
      */
     var changementDeJour: LocalTime
         get() = preferences.getInt(CHANGEMENT_DE_JOUR, 0).let { LocalTime.of(it / 60, it % 60) }
-        set(heure) = preferences.edit().putInt(CHANGEMENT_DE_JOUR, heure.hour * 60 + heure.minute).apply()
+        set(heure) {
+            preferences.edit().putInt(CHANGEMENT_DE_JOUR, heure.hour * 60 + heure.minute).apply()
+            ChangementDeJour.heure = heure
+        }
 
     private companion object {
         const val RAPPEL_DU_MATIN = "rappel_du_matin"

@@ -121,6 +121,8 @@
 
     <!-- Décalage d'une échéance -->
     <string name="decaler">Décaler</string>
+    <string name="pas_plus">+%1$s</string>
+    <string name="pas_moins">−%1$s</string>
     <string name="decaler_titre">Décaler l\'échéance</string>
     <string name="sans_decalage">Sans décalage</string>
     <string name="plus_tot">Plus tôt</string>

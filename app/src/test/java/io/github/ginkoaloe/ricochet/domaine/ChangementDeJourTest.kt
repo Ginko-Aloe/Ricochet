@@ -99,6 +99,29 @@ class ChangementDeJourTest {
         assertEquals(le("2026-11-10T01:00"), nuit.echeance)
     }
 
+    /**
+     * Passer de minuit a 3 h fait glisser « lundi a 1 h » d'un jour : le saut et le
+     * decalage de cette occurrence la suivent, sans quoi ils ne la retrouveraient plus.
+     */
+    @Test
+    fun `un saut et un decalage suivent leur occurrence quand le changement de jour bouge`() {
+        val nuit = Tache(
+            "Sortir le chien",
+            Rythme.RendezVous(Calendrier.Hebdomadaire(setOf(DayOfWeek.MONDAY)), LocalTime.of(1, 0), zone = paris),
+            creee = le("2026-11-04T10:00"),
+        )
+        val sautee = nuit.sauter(le("2026-11-05T10:00"))!!
+        val decalee = nuit.decaler(1, le("2026-11-05T10:00"), paris)!!
+
+        ChangementDeJour.heure = troisHeures
+        val sauteeApres = sautee.suivreLeChangementDeJour(LocalTime.MIDNIGHT, troisHeures)
+        val decaleeApres = decalee.suivreLeChangementDeJour(LocalTime.MIDNIGHT, troisHeures)
+
+        assertEquals(le("2026-11-17T01:00"), sauteeApres.echeance)
+        assertEquals(le("2026-11-11T01:00"), decaleeApres.echeance)
+        assertEquals(sautee, sautee.suivreLeChangementDeJour(LocalTime.MIDNIGHT, LocalTime.of(0, 30)))
+    }
+
     @Test
     fun `sans changement de jour, lundi a 1 h reste lundi`() {
         val nuit = Tache(

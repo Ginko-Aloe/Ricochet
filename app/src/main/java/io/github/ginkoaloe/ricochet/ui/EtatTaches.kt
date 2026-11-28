@@ -5,15 +5,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.ginkoaloe.ricochet.domaine.Tache
+import io.github.ginkoaloe.ricochet.domaine.suivreLeChangementDeJour
 import io.github.ginkoaloe.ricochet.donnees.Archive
 import io.github.ginkoaloe.ricochet.donnees.depotImages
 import io.github.ginkoaloe.ricochet.donnees.depotTaches
+import io.github.ginkoaloe.ricochet.donnees.reglages
 import io.github.ginkoaloe.ricochet.rappels.Planificateur
 import io.github.ginkoaloe.ricochet.rappels.Rappels
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
+import java.time.LocalTime
 
 /**
  * Les taches de l'application, et les gestes qui les modifient.
@@ -128,10 +131,17 @@ class EtatTaches(private val contexte: Context) {
     }
 
     /**
-     * Relit les taches et repose les alarmes : apres un changement de jour, les
-     * occurrences des Rendez-vous de nuit ne tombent plus au meme instant.
+     * Fait commencer la journee a [nouveau] : enregistre le reglage, recale sauts et
+     * decalages des Rendez-vous de nuit, et repose les alarmes, qui ne tombent plus au
+     * meme instant. Chaque tache est recreee, pour que ses occurrences, calculees une
+     * fois pour toutes, le soient de nouveau.
      */
-    fun relire() = recharger()
+    fun changerDeJour(nouveau: LocalTime) {
+        val reglages = reglages(contexte)
+        val ancien = reglages.changementDeJour
+        reglages.changementDeJour = nouveau
+        appliquer(taches.map { it.suivreLeChangementDeJour(ancien, nouveau).copy() })
+    }
 
     private fun recharger() {
         taches = depot.charger()

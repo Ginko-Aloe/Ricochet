@@ -20,6 +20,28 @@ object ChangementDeJour {
 }
 
 /**
+ * La meme tache, ses sauts et son decalage recales apres que le changement de jour est
+ * passe de [ancien] a [nouveau].
+ *
+ * Un Rendez-vous dont l'heure passe d'un cote a l'autre du changement de jour voit ses
+ * occurrences glisser d'un jour (ADR 0002). Sauts et decalage designent une occurrence
+ * par son instant : ils glissent avec elle, sans quoi ils ne la retrouveraient plus et
+ * un oubli saute redeviendrait a rattraper. Sans effet sur un Ricochet.
+ */
+fun Tache.suivreLeChangementDeJour(ancien: LocalTime, nouveau: LocalTime): Tache {
+    val rdv = rythme as? Rythme.RendezVous ?: return this
+    val avant = rdv.heure.isBefore(ancien)
+    val apres = rdv.heure.isBefore(nouveau)
+    if (avant == apres) return this
+    val jours = if (apres) 1L else -1L
+    fun glisser(instant: Instant) = instant.atZone(rdv.zone).plusDays(jours).toInstant()
+    return copy(
+        sauts = sauts.map(::glisser),
+        decalage = decalage?.let { Decalage(glisser(it.de), glisser(it.vers)) },
+    )
+}
+
+/**
  * La journee a laquelle appartient cet instant : sa date a l'horloge de [zone], moins
  * le [changement] de jour. Compte en heure locale, le passage a l'heure d'ete ne la
  * trouble pas.

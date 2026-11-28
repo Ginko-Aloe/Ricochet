@@ -55,17 +55,23 @@ _Éviter_ : occasion manquée, dette
 **Décalage** :
 Un déplacement de la prochaine échéance d'une tâche, plus tôt ou plus tard, sans
 toucher à l'historique. Il compte depuis l'échéance, ou depuis maintenant si elle
-est passée, et dure jusqu'au prochain accomplissement ; pour un Rendez-vous, il ne
-vaut que pour la prochaine occurrence.
+est passée, et vaut jusqu'à ce que le rythme donne une autre échéance : le prochain
+accomplissement, ou un rythme modifié ; retirer cet accomplissement le rétablit. Il
+se dit par la nouvelle date, pas par un nombre de jours. Pour un Rendez-vous, il ne
+vaut que pour la prochaine occurrence, qu'il remplace — un accomplissement s'y
+mesure —, et reste entre l'occurrence précédente et la suivante.
 _Éviter_ : replanification, report
 
 **Saut** :
 Une occurrence de Rendez-vous écartée volontairement : elle n'est pas due et ne
 compte pas comme oubli, la suivante devient l'échéance. Elle vise toujours la
-prochaine échéance, fût-ce un oubli déjà passé, qu'elle solde sans accomplissement. Elle figure dans
-l'historique, à côté des accomplissements. N'existe pas pour un Ricochet, qui
-ignore ceux hérités d'un Rendez-vous converti.
+prochaine échéance, fût-ce un oubli déjà passé, qu'elle solde sans accomplissement.
+Elle figure dans l'historique, à sa date, et ne peut qu'en être retirée. N'existe pas
+pour un Ricochet, qui ignore ceux hérités d'un Rendez-vous converti.
 _Éviter_ : annulation, dispense
+
+Un Décalage ou un Saut qui vise un oubli **absorbé** pardonne les oublis d'avant,
+comme le ferait un accomplissement.
 
 **Report** :
 Le rappel redonné plus tard depuis la notification (« Dans 1 heure ») ; l'échéance

@@ -152,10 +152,9 @@ private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: (
         ChoixHeure(
             initiale = changementDeJour,
             onChoisi = { heure ->
-                reglages.changementDeJour = heure
-                changementDeJour = heure
                 // Les journees changent de bornes : tout ce qui en depend se recalcule.
-                etat.relire()
+                etat.changerDeJour(heure)
+                changementDeJour = heure
                 RappelDuMatin.planifier(contexte)
                 regleChangementDeJour = false
             },

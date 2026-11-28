@@ -17,7 +17,7 @@ fun libellePas(t: Textes, pas: Int, unite: UniteDeDecalage): String {
         UniteDeDecalage.HEURES -> t.pluriel(R.plurals.duree_heures, n, n)
         UniteDeDecalage.JOURS -> t.pluriel(R.plurals.duree_jours, n, n)
     }
-    return (if (pas > 0) "+" else "−") + quantite
+    return t.texte(if (pas > 0) R.string.pas_plus else R.string.pas_moins, quantite)
 }
 
 /** « Décalée au samedi 7 nov. à 18 h » : ce que dit le detail d'une echeance deplacee. */

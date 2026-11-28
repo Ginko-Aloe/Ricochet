@@ -1,5 +1,6 @@
 package io.github.ginkoaloe.ricochet.ui
 
+import io.github.ginkoaloe.ricochet.domaine.ChangementDeJour
 import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Tache
 import org.junit.Test
@@ -30,6 +31,19 @@ class LibelleDetailTest {
         assertEquals("Chaque jour", libellePeriode(fr, 1.days))
         assertEquals("Chaque heure", libellePeriode(fr, 1.hours))
         assertEquals("Chaque semaine", libellePeriode(fr, 7.days))
+    }
+
+    /** Un Fait a 1 h 30 compte pour la veille au calendrier, mais l'historique dit l'heure vraie. */
+    @Test
+    fun `les dates de l'historique restent celles de l'horloge`() {
+        val paris = ZoneId.of("Europe/Paris")
+        ChangementDeJour.heure = java.time.LocalTime.of(3, 0)
+        try {
+            val quand = java.time.LocalDateTime.parse("2026-11-10T01:30").atZone(paris).toInstant()
+            assertEquals("Mardi 10 novembre 2026 à 01:30", libelleDate(fr, quand, paris))
+        } finally {
+            ChangementDeJour.heure = java.time.LocalTime.MIDNIGHT
+        }
     }
 
     @Test

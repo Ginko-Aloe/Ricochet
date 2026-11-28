@@ -116,7 +116,9 @@
     <string name="aide_historique_rendez_vous">Tap a row to change its date or remove it. Gaps are measured with the current calendar: %1$s.</string>
 
     <!-- Décalage d'une échéance -->
-    <string name="decaler">Reschedule</string>
+    <string name="decaler">Move</string>
+    <string name="pas_plus">+%1$s</string>
+    <string name="pas_moins">−%1$s</string>
     <string name="decaler_titre">Move the due date</string>
     <string name="sans_decalage">No change</string>
     <string name="plus_tot">Earlier</string>
