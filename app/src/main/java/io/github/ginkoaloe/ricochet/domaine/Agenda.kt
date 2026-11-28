@@ -2,6 +2,7 @@ package io.github.ginkoaloe.ricochet.domaine
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.days
 
@@ -43,10 +44,19 @@ data class Marque(val tache: Tache, val sorte: SorteDeMarque, val quand: Instant
  *   **projections** une periode apres l'autre, en supposant la tache faite a l'heure
  *   — a partir de maintenant si elle est en retard. Sous un jour, on ne projette pas :
  *   une pilule toutes les 8 h inonderait la grille.
+ *
+ * Les jours sont des **journees**, qui commencent au [changement] de jour : avec un
+ * changement a 3 h, un *Fait* a 1 h 30 s'inscrit la veille.
  */
-fun List<Tache>.agenda(du: LocalDate, au: LocalDate, maintenant: Instant, zone: ZoneId): Map<LocalDate, List<Marque>> {
-    val fin = au.plusDays(1).atStartOfDay(zone).toInstant()
-    fun jourDe(instant: Instant): LocalDate = instant.atZone(zone).toLocalDate()
+fun List<Tache>.agenda(
+    du: LocalDate,
+    au: LocalDate,
+    maintenant: Instant,
+    zone: ZoneId,
+    changement: LocalTime = ChangementDeJour.heure,
+): Map<LocalDate, List<Marque>> {
+    val fin = au.plusDays(1).debut(zone, changement)
+    fun jourDe(instant: Instant): LocalDate = instant.journee(zone, changement)
     fun dansLaPeriode(instant: Instant) = jourDe(instant).let { !it.isBefore(du) && !it.isAfter(au) }
 
     val marques = flatMap { tache ->

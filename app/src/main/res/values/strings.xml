@@ -40,6 +40,9 @@
     <string name="section_journee">Day</string>
     <string name="section_a_propos">About</string>
     <string name="coupe">Off</string>
+    <string name="changement_de_jour">Day starts at</string>
+    <string name="minuit">Midnight</string>
+    <string name="changement_de_jour_valeur">%1$s · earlier still counts as the day before</string>
     <string name="version">Version</string>
     <string name="code_source">Source code</string>
     <string name="licence">License</string>

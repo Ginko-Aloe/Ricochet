@@ -35,6 +35,13 @@ class LibelleDecalageTest {
     }
 
     @Test
+    fun `le reglage du changement de jour dit sa consequence`() {
+        assertEquals("Minuit", libelleChangementDeJour(fr, java.time.LocalTime.MIDNIGHT))
+        assertEquals("3 h · avant, c'est encore la veille", libelleChangementDeJour(fr, java.time.LocalTime.of(3, 0)))
+        assertEquals("3:00 · earlier still counts as the day before", libelleChangementDeJour(en, java.time.LocalTime.of(3, 0)))
+    }
+
+    @Test
     fun `la nouvelle date, jour et heure`() {
         assertEquals("Décalée au samedi 7 nov. à 18 h", libelleDecalee(fr, le("2026-11-07T18:00"), paris))
         assertEquals("Moved to Saturday, Nov 7 at 18:00", libelleDecalee(en, le("2026-11-07T18:00"), paris))

@@ -48,17 +48,25 @@ sealed interface Rythme {
  * apres [apres]. A appeler a la creation, et a chaque changement de calendrier.
  */
 fun Rythme.RendezVous.ancre(apres: Instant): Rythme.RendezVous =
-    copy(reference = copy(reference = null).premiereOccurrence(apres).atZone(zone).toLocalDate())
+    copy(reference = copy(reference = null).premiereOccurrence(apres).journee(zone))
 
 /** La premiere occurrence a partir de [apres] : l'apercu de l'editeur. */
 fun Rythme.RendezVous.premiereOccurrence(apres: Instant): Instant = occurrences(apres).first()
 
-/** Toutes les occurrences a partir de [depuis] inclus, dans l'ordre. Suite infinie. */
+/**
+ * Toutes les occurrences a partir de [depuis] inclus, dans l'ordre. Suite infinie.
+ *
+ * Les jours du calendrier sont des **journees** : une heure d'avant le changement de
+ * jour tombe la nuit suivante, a l'horloge. « Lundi a 1 h », avec un changement a 3 h,
+ * c'est mardi 1 h. Voir `docs/adr/0002-heure-des-rendez-vous-dans-la-journee.md`.
+ */
 internal fun Rythme.RendezVous.occurrences(depuis: Instant): Sequence<Instant> {
+    val changement = ChangementDeJour.heure
+    val nuit = heure.isBefore(changement)
     fun instants(periode: Long) = calendrier.joursDe(periode)
-        .map { LocalDateTime.of(it, heure).atZone(zone).toInstant() }
+        .map { LocalDateTime.of(if (nuit) it.plusDays(1) else it, heure).atZone(zone).toInstant() }
 
-    val premiere = calendrier.periodeDe(depuis.atZone(zone).toLocalDate())
+    val premiere = calendrier.periodeDe(depuis.journee(zone, changement))
     val ancre = reference?.let(calendrier::periodeDe)
         ?: generateSequence(premiere) { it + 1 }.first { p -> instants(p).any { !it.isBefore(depuis) } }
     val tous = calendrier.tous.toLong()

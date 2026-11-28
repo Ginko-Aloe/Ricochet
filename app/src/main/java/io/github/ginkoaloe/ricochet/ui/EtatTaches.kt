@@ -127,6 +127,12 @@ class EtatTaches(private val contexte: Context) {
         recharger()
     }
 
+    /**
+     * Relit les taches et repose les alarmes : apres un changement de jour, les
+     * occurrences des Rendez-vous de nuit ne tombent plus au meme instant.
+     */
+    fun relire() = recharger()
+
     private fun recharger() {
         taches = depot.charger()
         planificateur.replanifier(taches)

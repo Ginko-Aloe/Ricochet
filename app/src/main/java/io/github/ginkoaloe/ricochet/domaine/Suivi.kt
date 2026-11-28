@@ -35,7 +35,7 @@ internal class Suivi(
     sauts: List<Instant> = emptyList(),
 ) {
     private val iterateur = rendezVous
-        .occurrences(rendezVous.reference?.atStartOfDay(rendezVous.zone)?.toInstant() ?: creee)
+        .occurrences(rendezVous.reference?.debut(rendezVous.zone) ?: creee)
         .iterator()
     private val vues = ArrayList<Instant>()
 

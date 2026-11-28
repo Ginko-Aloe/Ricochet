@@ -55,6 +55,7 @@ import io.github.ginkoaloe.ricochet.domaine.Marque
 import io.github.ginkoaloe.ricochet.domaine.SorteDeMarque
 import io.github.ginkoaloe.ricochet.domaine.Tache
 import io.github.ginkoaloe.ricochet.domaine.agenda
+import io.github.ginkoaloe.ricochet.domaine.journee
 import io.github.ginkoaloe.ricochet.ui.theme.RicochetTheme
 import java.time.DayOfWeek
 import java.time.Instant
@@ -83,7 +84,8 @@ fun EcranCalendrier(
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
     val t = rememberTextes()
-    val aujourdhui = maintenant.atZone(zone).toLocalDate()
+    // La journee, pas la date : avant le changement de jour, aujourd'hui reste la veille.
+    val aujourdhui = maintenant.journee(zone)
     var mois by remember { mutableStateOf(YearMonth.from(aujourdhui)) }
     var choisi by remember { mutableStateOf(aujourdhui) }
 

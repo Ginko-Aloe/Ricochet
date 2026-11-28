@@ -24,8 +24,17 @@ class Reglages(private val preferences: SharedPreferences) {
         get() = preferences.getInt(HEURE_DU_MATIN, 8 * 60).let { LocalTime.of(it / 60, it % 60) }
         set(heure) = preferences.edit().putInt(HEURE_DU_MATIN, heure.hour * 60 + heure.minute).apply()
 
+    /**
+     * L'heure a laquelle une journee commence, minuit par defaut. En minutes depuis
+     * minuit, comme l'heure du matin. Voir [io.github.ginkoaloe.ricochet.domaine.ChangementDeJour].
+     */
+    var changementDeJour: LocalTime
+        get() = preferences.getInt(CHANGEMENT_DE_JOUR, 0).let { LocalTime.of(it / 60, it % 60) }
+        set(heure) = preferences.edit().putInt(CHANGEMENT_DE_JOUR, heure.hour * 60 + heure.minute).apply()
+
     private companion object {
         const val RAPPEL_DU_MATIN = "rappel_du_matin"
         const val HEURE_DU_MATIN = "heure_du_matin"
+        const val CHANGEMENT_DE_JOUR = "changement_de_jour"
     }
 }

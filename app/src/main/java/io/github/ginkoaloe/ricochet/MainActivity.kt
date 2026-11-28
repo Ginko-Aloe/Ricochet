@@ -36,7 +36,9 @@ import io.github.ginkoaloe.ricochet.ui.EcranDetail
 import io.github.ginkoaloe.ricochet.ui.EcranEdition
 import io.github.ginkoaloe.ricochet.ui.EcranHistorique
 import io.github.ginkoaloe.ricochet.ui.EcranListe
+import io.github.ginkoaloe.ricochet.ui.ChoixHeure
 import io.github.ginkoaloe.ricochet.ui.EcranReglages
+import io.github.ginkoaloe.ricochet.ui.LigneChangementDeJour
 import io.github.ginkoaloe.ricochet.ui.EtatTaches
 import io.github.ginkoaloe.ricochet.ui.theme.RicochetTheme
 import kotlinx.serialization.Serializable
@@ -144,6 +146,22 @@ private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: (
     // lit cet etat-ci, tenu a jour a chaque modification.
     var rappelDuMatin by remember { mutableStateOf(reglages.heureDuMatin.takeIf { reglages.rappelDuMatin }) }
     var regleRappelDuMatin by remember { mutableStateOf(false) }
+    var changementDeJour by remember { mutableStateOf(reglages.changementDeJour) }
+    var regleChangementDeJour by remember { mutableStateOf(false) }
+    if (regleChangementDeJour) {
+        ChoixHeure(
+            initiale = changementDeJour,
+            onChoisi = { heure ->
+                reglages.changementDeJour = heure
+                changementDeJour = heure
+                // Les journees changent de bornes : tout ce qui en depend se recalcule.
+                etat.relire()
+                RappelDuMatin.planifier(contexte)
+                regleChangementDeJour = false
+            },
+            onAbandon = { regleChangementDeJour = false },
+        )
+    }
     if (regleRappelDuMatin) {
         DialogueRappelDuMatin(
             actif = reglages.rappelDuMatin,
@@ -277,6 +295,9 @@ private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: (
                     )
                 },
                 onRetour = { navigation.popBackStack() },
+                journee = {
+                    LigneChangementDeJour(changementDeJour, onClick = { regleChangementDeJour = true })
+                },
             )
         }
 

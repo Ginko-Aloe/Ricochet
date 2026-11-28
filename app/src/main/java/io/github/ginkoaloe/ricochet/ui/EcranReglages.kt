@@ -137,6 +137,17 @@ fun EcranReglages(
     }
 }
 
+/** « Changement de jour : 3 h · avant, c'est encore la veille ». */
+@Composable
+fun LigneChangementDeJour(changement: LocalTime, onClick: () -> Unit) {
+    val t = rememberTextes()
+    Ligne(
+        titre = stringResource(R.string.changement_de_jour),
+        valeur = libelleChangementDeJour(t, changement),
+        onClick = onClick,
+    )
+}
+
 /** Le titre d'une section : un intercalaire plutot qu'un cadre. */
 @Composable
 private fun Section(titre: String) {

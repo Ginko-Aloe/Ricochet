@@ -41,6 +41,9 @@
     <string name="section_journee">Journée</string>
     <string name="section_a_propos">À propos</string>
     <string name="coupe">Coupé</string>
+    <string name="changement_de_jour">Changement de jour</string>
+    <string name="minuit">Minuit</string>
+    <string name="changement_de_jour_valeur">%1$s · avant, c\'est encore la veille</string>
     <string name="version">Version</string>
     <string name="code_source">Code source</string>
     <string name="licence">Licence</string>
