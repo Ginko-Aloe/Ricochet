@@ -36,7 +36,7 @@ fun Tache.foisAujourdhui(maintenant: Instant, zone: ZoneId): Int {
         }
         // Celles d'apres maintenant ; la prochaine en est, si la tache n'est pas due.
         is Rythme.RendezVous -> suivi!!.let { s ->
-            generateSequence(s.prochaine) { it + 1 }.map(s::occurrence)
+            s.aSolder().map(s::occurrence)
                 .dropWhile { !it.isAfter(maintenant) }
                 .takeWhile { it.isBefore(minuit) }.count()
         }.let { if (due) it else it - 1 }

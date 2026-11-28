@@ -17,10 +17,12 @@ stockage, l'export CSV et le report doivent savoir la dire.
 
 ## Conséquences
 
-- Le CSV gagne une colonne `periode` lisible en ISO-8601 (`PT8H`, `P3D`, `P1M`) ;
-  `periode_heures` reste pour la compatibilité et reste vide pour un mois.
+- Le CSV gagne, en fin de ligne, une colonne `periode` lisible en ISO-8601 (`PT8H`,
+  `P3D`, `P1M`) ; `periode_heures` reste pour la compatibilité et reste vide pour un
+  mois.
 - Le report, proportionnel à la période, s'appuie sur une durée typique du mois.
-- Dans le même changement de format, l'historique d'une tâche distingue désormais
-  l'accomplissement du **Saut** d'une occurrence de Rendez-vous : un Saut figure dans
-  l'historique et le CSV (type `saute`), et un Ricochet l'ignore.
-- Les fichiers écrits par la 1.0 se relisent tels quels.
+- Dans le même changement de format, une tâche garde à part les **Sauts** de ses
+  occurrences de Rendez-vous. Ils figurent dans l'historique et dans le CSV, dont une
+  dernière colonne `evenement` vaut `fait` ou `saute` ; un Ricochet les ignore.
+- Les fichiers écrits par la 1.0 se relisent tels quels : les champs nouveaux
+  (`periodeMois`, `decalage`, `sauts`) n'y figurent que s'ils servent.

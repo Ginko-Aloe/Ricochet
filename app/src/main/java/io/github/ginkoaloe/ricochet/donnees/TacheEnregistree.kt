@@ -43,6 +43,8 @@ internal data class TacheEnregistree(
     val creee: String? = null,
     /** L'echeance deplacee a la main, si on l'a fait : `{"de": …, "vers": …}`. */
     val decalage: DecalageEnregistre? = null,
+    /** Les occurrences de Rendez-vous sautees, a leur date du calendrier. */
+    val sauts: List<String> = emptyList(),
 )
 
 @Serializable
@@ -80,6 +82,7 @@ internal fun Tache.enregistrable(): TacheEnregistree = TacheEnregistree(
     image = image,
     creee = creee.toString(),
     decalage = decalage?.let { DecalageEnregistre(it.de.toString(), it.vers.toString()) },
+    sauts = sauts.map { it.toString() },
 )
 
 private fun Rythme.RendezVous.enregistrable(): RendezVousEnregistre {
@@ -123,6 +126,7 @@ internal fun TacheEnregistree.versDomaine(): Tache {
         creee = creee?.let(Instant::parse) ?: accomplissements.minOrNull() ?: Instant.now(),
         id = id,
         decalage = decalage?.let { Decalage(Instant.parse(it.de), Instant.parse(it.vers)) },
+        sauts = sauts.map { Instant.parse(it) },
     )
 }
 

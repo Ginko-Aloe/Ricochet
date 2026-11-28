@@ -262,7 +262,8 @@ private fun Case(
 
 /**
  * Le vocabulaire de l'icone : galet plein pour une echeance sure, galet en pointille
- * pour une projection, galet ocre pour un retard, petite coche pour un *Fait*.
+ * pour une projection, galet ocre pour un retard, petite coche pour un *Fait*, galet
+ * barre pour une occurrence sautee.
  */
 @Composable
 private fun MarqueMiniature(sorte: SorteDeMarque, taille: Dp) {
@@ -292,6 +293,16 @@ private fun MarqueMiniature(sorte: SorteDeMarque, taille: Dp) {
             }
             drawPath(coche, color = neutre, style = Stroke(width = size.minDimension * 0.16f))
         }
+        SorteDeMarque.SAUT -> Canvas(Modifier.size(taille).rotate(-14f)) {
+            val trait = size.minDimension * 0.12f
+            drawOval(
+                color = neutre,
+                topLeft = Offset(trait / 2, size.height * 0.2f),
+                size = Size(size.width - trait, size.height * 0.6f),
+                style = Stroke(width = trait),
+            )
+            drawLine(neutre, Offset(0f, size.height * 0.85f), Offset(size.width, size.height * 0.15f), strokeWidth = trait)
+        }
     }
 }
 
@@ -304,6 +315,7 @@ private fun LigneDuJour(marque: Marque, zone: ZoneId, onClick: () -> Unit) {
         SorteDeMarque.ECHEANCE -> t.texte(R.string.a_heure, heure)
         SorteDeMarque.PROJECTION -> t.texte(R.string.marque_projection, heure)
         SorteDeMarque.FAIT -> t.texte(R.string.marque_fait, heure)
+        SorteDeMarque.SAUT -> t.texte(R.string.marque_saut, heure)
         SorteDeMarque.RETARD ->
             if (marque.oublis > 1) t.texte(
                 R.string.echeance_depuis,

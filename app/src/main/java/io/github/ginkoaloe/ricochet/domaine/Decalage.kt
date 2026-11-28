@@ -40,7 +40,7 @@ val Tache.uniteDeDecalage: UniteDeDecalage
  */
 fun Tache.decaler(pas: Int, maintenant: Instant, zone: ZoneId = ZoneId.systemDefault()): Tache? {
     val suivi = suivi
-    val rang: Int? = suivi?.let { s -> dueDepuis(maintenant)?.let { cibleEnRetard(s, it) } ?: s.prochaine }
+    val rang: Int? = suivi?.let { rangVise(it, maintenant) }
     val actuelle = if (suivi != null) suivi.occurrence(rang!!) else echeance
     val de = if (suivi != null) suivi.naturelle(rang!!) else echeanceNaturelle
 
@@ -57,10 +57,6 @@ fun Tache.decaler(pas: Int, maintenant: Instant, zone: ZoneId = ZoneId.systemDef
     }
     return copy(decalage = if (vers == de) null else Decalage(de, vers))
 }
-
-/** Le rang de l'occurrence manquee que vise [due], l'instant ou la tache est due. */
-private fun cibleEnRetard(suivi: Suivi, due: Instant): Int =
-    generateSequence(suivi.prochaine) { it + 1 }.first { suivi.occurrence(it) == due }
 
 /**
  * Le decalage qui deplace l'echeance actuelle, ou `null` s'il n'y en a pas : de quoi

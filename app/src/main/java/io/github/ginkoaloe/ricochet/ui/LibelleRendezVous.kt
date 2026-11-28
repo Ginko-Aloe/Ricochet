@@ -114,9 +114,11 @@ internal fun Tache.libelleEcheanceRendezVous(t: Textes, rdv: Rythme.RendezVous, 
 /**
  * Une ligne d'historique : l'ecart seul pour un Ricochet, l'occurrence soldee en tete
  * pour un Rendez-vous — « Pour le 1er nov. · en avance de 3 jours » —, et « Avant ce
- * calendrier » pour un *Fait* anterieur au Rendez-vous, qui ne soldait rien.
+ * calendrier » pour un *Fait* anterieur au Rendez-vous, qui ne soldait rien. Une
+ * occurrence sautee dit seulement « Sautée » : sa date est deja en tete de ligne.
  */
 fun libelleAccomplissement(t: Textes, accompli: Accomplissement, zone: ZoneId = ZoneId.systemDefault()): String {
+    if (accompli.saute) return t.texte(R.string.sautee)
     val ecart = libelleEcart(t, accompli.ecart ?: return t.texte(R.string.avant_ce_calendrier))
     val pour = accompli.pour ?: return ecart
     return t.texte(R.string.pour_le, dateCourte(t, pour, zone), ecart.replaceFirstChar { it.lowercase(t.locale) })

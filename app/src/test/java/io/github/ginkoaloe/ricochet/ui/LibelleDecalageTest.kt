@@ -1,5 +1,6 @@
 package io.github.ginkoaloe.ricochet.ui
 
+import io.github.ginkoaloe.ricochet.domaine.Accomplissement
 import io.github.ginkoaloe.ricochet.domaine.UniteDeDecalage
 import org.junit.Test
 import java.time.Instant
@@ -23,6 +24,14 @@ class LibelleDecalageTest {
         assertEquals("Sans décalage", libellePas(fr, 0, UniteDeDecalage.JOURS))
         assertEquals("+2 days", libellePas(en, 2, UniteDeDecalage.JOURS))
         assertEquals("No change", libellePas(en, 0, UniteDeDecalage.HEURES))
+    }
+
+    @Test
+    fun `une occurrence sautee dans l'historique`() {
+        val saut = Accomplissement(le("2026-11-09T19:00"), ecart = null, pour = le("2026-11-09T19:00"), saute = true)
+
+        assertEquals("Sautée", libelleAccomplissement(fr, saut, paris))
+        assertEquals("Skipped", libelleAccomplissement(en, saut, paris))
     }
 
     @Test

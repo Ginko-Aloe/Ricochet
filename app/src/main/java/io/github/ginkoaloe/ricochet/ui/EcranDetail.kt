@@ -62,6 +62,7 @@ import io.github.ginkoaloe.ricochet.domaine.Tache
 import io.github.ginkoaloe.ricochet.domaine.annulerDecalage
 import io.github.ginkoaloe.ricochet.domaine.decalageActif
 import io.github.ginkoaloe.ricochet.domaine.etatEcheance
+import io.github.ginkoaloe.ricochet.domaine.sauter
 import io.github.ginkoaloe.ricochet.ui.theme.OcreClair
 import io.github.ginkoaloe.ricochet.ui.theme.RicochetTheme
 import kotlinx.coroutines.launch
@@ -105,6 +106,15 @@ fun EcranDetail(
             maintenant = maintenant,
             onValider = { onDecaler(it); decalage = false },
             onAbandon = { decalage = false },
+            pied = {
+                // Un Rendez-vous peut aussi sauter cette occurrence : vacances, jour ferie.
+                tache.sauter(maintenant)?.let { sautee ->
+                    TextButton(
+                        onClick = { onDecaler(sautee); decalage = false },
+                        contentPadding = PaddingValues(horizontal = 0.dp),
+                    ) { Text(stringResource(R.string.sauter_cette_fois)) }
+                }
+            },
         )
     }
 

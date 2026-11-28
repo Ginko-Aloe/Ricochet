@@ -83,6 +83,20 @@ class ExportCsvTest {
         assertEquals("f,Filtre,2027-02-02T12:00:00Z,0.00,,ricochet,,P3M,fait", lignes(historiqueEnCsv(listOf(tache)))[1])
     }
 
+    /** Le loyer du 1er novembre saute : une ligne `saute`, a la date de l'occurrence, sans ecart. */
+    @Test
+    fun `une occurrence sautee a sa ligne`() {
+        val loyer = Rythme.RendezVous(Calendrier.Mensuel(setOf(1)), zone = ZoneId.of("Europe/Paris"))
+        val tache = Tache(
+            "Loyer", loyer, creee = Instant.parse("2026-10-10T10:00:00Z"), id = "l",
+            sauts = listOf(Instant.parse("2026-11-01T08:00:00Z")),
+        )
+        assertEquals(
+            "l,Loyer,2026-11-01T08:00:00Z,,,rendez-vous,2026-11-01T08:00:00Z,,saute",
+            lignes(historiqueEnCsv(listOf(tache)))[1],
+        )
+    }
+
     @Test
     fun `une periode en heures s'ecrit en ISO-8601`() {
         val tache = Tache("Pilule", 8.hours, listOf(apres(8.hours)), creee = creation, id = "p")

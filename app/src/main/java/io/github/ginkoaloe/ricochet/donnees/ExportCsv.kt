@@ -44,7 +44,7 @@ fun historiqueEnCsv(taches: List<Tache>): String = buildString {
             append(type).append(',')
             append(accompli.pour?.toString().orEmpty()).append(',')
             append(periode?.let(::iso).orEmpty()).append(',')
-            append("fait").append("\r\n")
+            append(if (accompli.saute) "saute" else "fait").append("\r\n")
         }
     }
 }

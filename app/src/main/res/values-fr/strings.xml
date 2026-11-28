@@ -125,6 +125,7 @@
     <string name="rien_ce_jour">Rien ce jour-là.</string>
     <string name="marque_projection">Vers %1$s, si elle est faite à l\'heure</string>
     <string name="marque_fait">Faite à %1$s</string>
+    <string name="marque_saut">Sautée (prévue à %1$s)</string>
     <string name="marque_retard">En retard · due le %1$s à %2$s</string>
     <string name="jour_complet">%1$s %2$s %3$s</string>
 
@@ -225,6 +226,9 @@
         <item quantity="other">%d oublis</item>
     </plurals>
     <string name="avant_ce_calendrier">Avant ce calendrier</string>
+    <string name="sautee">Sautée</string>
+    <string name="sauter_cette_fois">Sauter cette fois</string>
+    <string name="saut_retire">Saut retiré</string>
     <string name="pour_le">Pour le %1$s · %2$s</string>
 
     <!-- Notifications -->

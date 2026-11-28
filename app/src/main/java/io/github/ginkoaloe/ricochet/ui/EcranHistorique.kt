@@ -41,6 +41,7 @@ import io.github.ginkoaloe.ricochet.domaine.Rythme
 import io.github.ginkoaloe.ricochet.domaine.Tache
 import io.github.ginkoaloe.ricochet.domaine.accomplissements
 import io.github.ginkoaloe.ricochet.domaine.etatEcheance
+import io.github.ginkoaloe.ricochet.domaine.retirerSaut
 import io.github.ginkoaloe.ricochet.ui.theme.RicochetTheme
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -163,18 +164,22 @@ fun EcranHistorique(
                             expanded = menuOuvertSur == rang,
                             onDismissRequest = { menuOuvertSur = null },
                         ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.modifier_la_date)) },
-                                onClick = {
-                                    menuOuvertSur = null
-                                    saisie = Saisie.Modification(accompli.quand)
-                                },
-                            )
+                            // Un saut n'a pas d'autre date que son occurrence : on ne peut que le retirer.
+                            if (!accompli.saute) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.modifier_la_date)) },
+                                    onClick = {
+                                        menuOuvertSur = null
+                                        saisie = Saisie.Modification(accompli.quand)
+                                    },
+                                )
+                            }
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.supprimer)) },
                                 onClick = {
                                     menuOuvertSur = null
-                                    appliquer(tache.retirerAccomplissement(accompli.quand), R.string.accomplissement_retire)
+                                    if (accompli.saute) appliquer(tache.retirerSaut(accompli.quand), R.string.saut_retire)
+                                    else appliquer(tache.retirerAccomplissement(accompli.quand), R.string.accomplissement_retire)
                                 },
                             )
                         }

@@ -32,6 +32,8 @@ import kotlin.time.toKotlinDuration
  *   c'est toujours le plus recent qui fait foi, ce qui rend l'import de sauvegarde
  *   et la saisie retroactive sans danger.
  * @property decalage le dernier [Decalage] demande, actif ou non : voir [echeance].
+ * @property sauts les occurrences de Rendez-vous sautees, a leur date du calendrier.
+ *   Un Ricochet les garde, sans effet : elles reviennent si on le refait Rendez-vous.
  */
 data class Tache(
     val nom: String,
@@ -41,6 +43,7 @@ data class Tache(
     val creee: Instant = Instant.now(),
     val id: String = UUID.randomUUID().toString(),
     val decalage: Decalage? = null,
+    val sauts: List<Instant> = emptyList(),
 ) {
     /** Un Ricochet de [periode] : la forme la plus courante, et la plus ancienne. */
     constructor(
@@ -69,7 +72,7 @@ data class Tache(
 
     /** Ce que l'historique a solde, pour un Rendez-vous. Calcule a la demande, une fois. */
     internal val suivi: Suivi? by lazy {
-        (rythme as? Rythme.RendezVous)?.let { Suivi(it, creee, historique, decalage) }
+        (rythme as? Rythme.RendezVous)?.let { Suivi(it, creee, historique, decalage, sauts) }
     }
 
     /**
@@ -147,13 +150,13 @@ data class Tache(
     fun prochainRappel(maintenant: Instant): Instant? = when (rythme) {
         is Rythme.Ricochet -> echeance.takeIf { it.isAfter(maintenant) }
         is Rythme.RendezVous -> suivi!!.let { s ->
-            generateSequence(s.prochaine) { it + 1 }.map(s::occurrence).first { it.isAfter(maintenant) }
+            s.aSolder().map(s::occurrence).first { it.isAfter(maintenant) }
         }
     }
 
     /** Les occurrences non soldees deja passees a [maintenant], dans l'ordre. */
     private fun echues(maintenant: Instant): List<Instant> = suivi!!.let { s ->
-        generateSequence(s.prochaine) { it + 1 }.map(s::occurrence).takeWhile { !it.isAfter(maintenant) }.toList()
+        s.aSolder().map(s::occurrence).takeWhile { !it.isAfter(maintenant) }.toList()
     }
 
     /** Marque la tache comme faite, ce qui fait ricocher l'echeance d'une periode pleine. */

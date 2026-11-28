@@ -121,6 +121,7 @@
     <string name="rien_ce_jour">Nothing that day.</string>
     <string name="marque_projection">Around %1$s, if done on time</string>
     <string name="marque_fait">Done at %1$s</string>
+    <string name="marque_saut">Skipped (was due at %1$s)</string>
     <string name="marque_retard">Overdue · due %1$s at %2$s</string>
     <string name="jour_complet">%1$s, %3$s %2$s</string>
 
@@ -208,6 +209,9 @@
         <item quantity="other">%d missed</item>
     </plurals>
     <string name="avant_ce_calendrier">Before this calendar</string>
+    <string name="sautee">Skipped</string>
+    <string name="sauter_cette_fois">Skip this one</string>
+    <string name="saut_retire">Skip removed</string>
     <string name="pour_le">For %1$s · %2$s</string>
 
     <!-- Notifications -->

@@ -116,6 +116,14 @@ class DepotTachesTest {
     }
 
     @Test
+    fun `les sauts survivent au stockage`() {
+        val sauts = listOf(lundiMidi.plusSeconds(7 * 86400))
+        depot.enregistrer(listOf(Tache("Encombrants", Rythme.Ricochet(3.days), creee = lundiMidi, sauts = sauts)))
+
+        assertEquals(sauts, depot.charger().single().sauts)
+    }
+
+    @Test
     fun `une periode en mois survit au stockage`() {
         depot.enregistrer(listOf(Tache("Filtre", Rythme.Ricochet(Periode.Mois(3)), listOf(lundiMidi))))
 

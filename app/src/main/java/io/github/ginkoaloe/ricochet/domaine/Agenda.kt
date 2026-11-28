@@ -18,6 +18,9 @@ enum class SorteDeMarque {
 
     /** Un accomplissement passe. */
     FAIT,
+
+    /** Une occurrence de Rendez-vous sautee, a sa date. */
+    SAUT,
 }
 
 /**
@@ -32,7 +35,8 @@ data class Marque(val tache: Tache, val sorte: SorteDeMarque, val quand: Instant
  * Ce qui tombe chaque jour de [du] a [au] inclus, vu a [maintenant]. Les jours vides
  * sont absents ; les marques d'un jour sont triees par heure, les retards d'abord.
  *
- * - Les **Faits** passes, a leur jour.
+ * - Les **Faits** passes, a leur jour ; les occurrences **sautees** d'un Rendez-vous, au
+ *   leur.
  * - Les **retards** — et les oublis comptes — **aujourd'hui**, pas a la date manquee.
  * - Les **Rendez-vous** : leurs occurrences a venir non soldees.
  * - Les **Ricochets** : la prochaine echeance si elle est a venir, puis des
@@ -56,8 +60,9 @@ fun List<Tache>.agenda(du: LocalDate, au: LocalDate, maintenant: Instant, zone: 
 
             when (val rythme = tache.rythme) {
                 is Rythme.RendezVous -> {
+                    tache.sauts.filter(::dansLaPeriode).forEach { add(Marque(tache, SorteDeMarque.SAUT, it)) }
                     val suivi = tache.suivi!!
-                    generateSequence(suivi.prochaine) { it + 1 }.map(suivi::occurrence)
+                    suivi.aSolder().map(suivi::occurrence)
                         .filter { it.isAfter(maintenant) }
                         .takeWhile { it.isBefore(fin) }
                         .filter(::dansLaPeriode)
