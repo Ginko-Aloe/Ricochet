@@ -57,23 +57,32 @@ fun DialogueDecalage(
         title = { Text(stringResource(R.string.decaler_titre)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(
+                    libellePas(t, pas, unite),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                // Deux boutons de meme largeur, sous le pas : cote a cote avec lui, « Plus
+                // tard » sortait de la boite de dialogue.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedButton(onClick = { pas-- }, enabled = plusTot) { Text(stringResource(R.string.plus_tot)) }
-                    Text(
-                        libellePas(t, pas, unite),
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                    )
-                    OutlinedButton(onClick = { pas++ }, enabled = plusTard) { Text(stringResource(R.string.plus_tard)) }
+                    OutlinedButton(onClick = { pas-- }, enabled = plusTot, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.plus_tot), maxLines = 1)
+                    }
+                    OutlinedButton(onClick = { pas++ }, enabled = plusTard, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.plus_tard), maxLines = 1)
+                    }
                 }
-                Text(
-                    text = libelleNouvelleEcheance(t, (decalee ?: tache).echeance, zone),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                // Sans decalage, il n'y a pas de nouvelle echeance a annoncer.
+                if (pas != 0 && decalee != null) {
+                    Text(
+                        text = libelleNouvelleEcheance(t, decalee.echeance, zone),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 if (!plusTard || !plusTot) {
                     Text(
                         text = stringResource(R.string.decalage_impossible),

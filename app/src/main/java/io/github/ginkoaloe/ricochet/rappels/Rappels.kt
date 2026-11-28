@@ -115,14 +115,20 @@ object Rappels {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-    /** Ouvre l'application sur la tache, saisie du decalage deja affichee. */
+    /**
+     * Ouvre l'application sur la tache, saisie du decalage deja affichee.
+     *
+     * `CLEAR_TOP`, comme le clic sur la notification : avec `SINGLE_TOP` seul, Android
+     * ramene la tache au premier plan sans transmettre l'intention, constate sur
+     * l'appareil — la saisie ne s'ouvrait pas.
+     */
     private fun ouvrirDecalage(contexte: Context, idTache: String): PendingIntent =
         PendingIntent.getActivity(
             contexte,
             (EXTRA_DECALER + idTache).hashCode(),
             Intent(contexte, MainActivity::class.java)
                 .putExtra(EXTRA_DECALER, idTache)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
