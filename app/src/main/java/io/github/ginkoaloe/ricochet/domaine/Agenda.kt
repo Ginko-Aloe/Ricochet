@@ -79,11 +79,11 @@ fun List<Tache>.agenda(
                         .forEach { add(Marque(tache, SorteDeMarque.ECHEANCE, it)) }
                 }
                 is Rythme.Ricochet -> {
-                    fun suivante(apres: Instant) = rythme.periode.apres(apres, rythme.zone)
+                    fun suivante(apres: Instant) = rythme.apres(apres)
                     val depart = if (due == null) tache.echeance.also {
                         if (dansLaPeriode(it)) add(Marque(tache, SorteDeMarque.ECHEANCE, it))
                     } else maintenant
-                    if (rythme.periode.typique >= 1.days) {
+                    if (rythme.periode.dureeTypique >= 1.days) {
                         generateSequence(suivante(depart), ::suivante)
                             .takeWhile { it.isBefore(fin) }
                             .filter(::dansLaPeriode)

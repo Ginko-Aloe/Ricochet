@@ -23,7 +23,7 @@ sealed interface Periode {
      * report proportionne, le seuil des projections au calendrier. Exacte pour une
      * duree ; un mois moyen sinon.
      */
-    val typique: Duration
+    val dureeTypique: Duration
 
     data class Duree(val duree: Duration) : Periode {
         init {
@@ -31,7 +31,7 @@ sealed interface Periode {
         }
 
         override fun apres(depuis: Instant, zone: ZoneId): Instant = depuis.plus(duree.toJavaDuration())
-        override val typique: Duration get() = duree
+        override val dureeTypique: Duration get() = duree
     }
 
     /**
@@ -46,7 +46,7 @@ sealed interface Periode {
         override fun apres(depuis: Instant, zone: ZoneId): Instant =
             depuis.atZone(zone).plusMonths(nombre.toLong()).toInstant()
 
-        override val typique: Duration get() = MOIS_MOYEN * nombre
+        override val dureeTypique: Duration get() = MOIS_MOYEN * nombre
     }
 }
 

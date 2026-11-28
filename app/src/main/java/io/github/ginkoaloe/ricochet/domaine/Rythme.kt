@@ -21,6 +21,9 @@ sealed interface Rythme {
      */
     data class Ricochet(val periode: Periode, val zone: ZoneId = ZoneId.systemDefault()) : Rythme {
         constructor(periode: Duration) : this(Periode.Duree(periode))
+
+        /** L'instant une periode apres [depuis] : l'echeance d'une tache faite a [depuis]. */
+        fun apres(depuis: Instant): Instant = periode.apres(depuis, zone)
     }
 
     /**

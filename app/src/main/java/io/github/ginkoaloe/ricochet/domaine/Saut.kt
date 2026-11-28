@@ -16,7 +16,7 @@ import java.time.Instant
 fun Tache.sauter(maintenant: Instant): Tache? {
     val suivi = suivi ?: return null
     val rang = rangVise(suivi, maintenant)
-    return copy(sauts = (sauts + suivi.naturelle(rang)).distinct().sorted())
+    return copy(sauts = (sauts + suivi.duCalendrier(rang)).distinct().sorted())
 }
 
 /** Rend son occurrence a un saut : elle redevient due a sa date. */

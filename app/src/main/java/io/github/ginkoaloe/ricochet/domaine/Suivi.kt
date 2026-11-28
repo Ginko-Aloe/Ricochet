@@ -41,7 +41,7 @@ internal class Suivi(
 
     /** La [rang]-ieme occurrence **du calendrier**, en partant de 0, sans decalage. */
     @Synchronized
-    fun naturelle(rang: Int): Instant {
+    fun duCalendrier(rang: Int): Instant {
         while (vues.size <= rang) vues += iterateur.next()
         return vues[rang]
     }
@@ -52,13 +52,13 @@ internal class Suivi(
      * occurrences ne change pas.
      */
     fun occurrence(rang: Int): Instant =
-        naturelle(rang).let { if (it == decalage?.de) decalage.vers else it }
+        duCalendrier(rang).let { if (it == decalage?.de) decalage.vers else it }
 
     /** Le rang de l'occurrence du calendrier qui tombe a [instant], s'il y en a une. */
     fun rangDe(instant: Instant): Int? {
         var k = 0
-        while (naturelle(k).isBefore(instant)) k++
-        return k.takeIf { naturelle(it) == instant }
+        while (duCalendrier(k).isBefore(instant)) k++
+        return k.takeIf { duCalendrier(it) == instant }
     }
 
     /** Le rang de l'occurrence decalee, ou `null` s'il n'y en a pas, ou plus. */

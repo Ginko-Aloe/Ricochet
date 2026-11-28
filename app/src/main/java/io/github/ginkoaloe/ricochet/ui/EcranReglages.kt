@@ -41,11 +41,14 @@ private const val DEPOT = "https://github.com/Ginko-Aloe/Ricochet"
  * Remplace le menu « Données » de la liste, devenu trop long a mesure que les reglages
  * s'y rangeaient.
  *
+ * @param changementDeJour l'heure a laquelle une journee commence.
  * @param rappelDuMatin l'heure du rappel du matin, ou `null` s'il est coupe.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EcranReglages(
+    changementDeJour: LocalTime,
+    onChangementDeJour: () -> Unit,
     rappelDuMatin: LocalTime?,
     onRappelDuMatin: () -> Unit,
     onExporter: () -> Unit,
@@ -55,7 +58,6 @@ fun EcranReglages(
     onAnnulerImport: () -> Unit,
     onRetour: () -> Unit,
     modifier: Modifier = Modifier,
-    journee: @Composable () -> Unit = {},
 ) {
     val t = rememberTextes()
     val liens = LocalUriHandler.current
@@ -108,7 +110,11 @@ fun EcranReglages(
                 .verticalScroll(rememberScrollState())
         ) {
             Section(stringResource(R.string.section_journee))
-            journee()
+            Ligne(
+                titre = stringResource(R.string.changement_de_jour),
+                valeur = libelleChangementDeJour(t, changementDeJour),
+                onClick = onChangementDeJour,
+            )
             Ligne(
                 titre = stringResource(R.string.rappel_du_matin),
                 valeur = rappelDuMatin?.let { t.texte(R.string.a_heure, libelleHeure(t, it)) }
@@ -137,17 +143,6 @@ fun EcranReglages(
     }
 }
 
-/** « Changement de jour : 3 h · avant, c'est encore la veille ». */
-@Composable
-fun LigneChangementDeJour(changement: LocalTime, onClick: () -> Unit) {
-    val t = rememberTextes()
-    Ligne(
-        titre = stringResource(R.string.changement_de_jour),
-        valeur = libelleChangementDeJour(t, changement),
-        onClick = onClick,
-    )
-}
-
 /** Le titre d'une section : un intercalaire plutot qu'un cadre. */
 @Composable
 private fun Section(titre: String) {
@@ -162,7 +157,7 @@ private fun Section(titre: String) {
 
 /** Une ligne de reglage : son nom, sa valeur s'il en a une, et ce qu'elle ouvre. */
 @Composable
-internal fun Ligne(titre: String, valeur: String? = null, onClick: (() -> Unit)? = null) {
+private fun Ligne(titre: String, valeur: String? = null, onClick: (() -> Unit)? = null) {
     ListItem(
         headlineContent = { Text(titre) },
         supportingContent = valeur?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },

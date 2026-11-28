@@ -94,14 +94,14 @@ data class Tache(
 
     /** L'echeance d'un Ricochet selon son seul rythme, sans decalage. */
     internal val echeanceNaturelle: Instant
-        get() = (rythme as Rythme.Ricochet).let { it.periode.apres(depuis, it.zone) }
+        get() = (rythme as Rythme.Ricochet).apres(depuis)
 
     /**
      * La duree typique entre deux echeances : de quoi proportionner un report.
      */
     val intervalle: Duration
         get() = when (rythme) {
-            is Rythme.Ricochet -> rythme.periode.typique
+            is Rythme.Ricochet -> rythme.periode.dureeTypique
             is Rythme.RendezVous -> suivi!!.let {
                 java.time.Duration.between(it.occurrence(it.prochaine), it.occurrence(it.prochaine + 1))
                     .toKotlinDuration()

@@ -38,7 +38,6 @@ import io.github.ginkoaloe.ricochet.ui.EcranHistorique
 import io.github.ginkoaloe.ricochet.ui.EcranListe
 import io.github.ginkoaloe.ricochet.ui.ChoixHeure
 import io.github.ginkoaloe.ricochet.ui.EcranReglages
-import io.github.ginkoaloe.ricochet.ui.LigneChangementDeJour
 import io.github.ginkoaloe.ricochet.ui.EtatTaches
 import io.github.ginkoaloe.ricochet.ui.theme.RicochetTheme
 import kotlinx.serialization.Serializable
@@ -280,6 +279,8 @@ private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: (
 
         composable<VersReglages> {
             EcranReglages(
+                changementDeJour = changementDeJour,
+                onChangementDeJour = { regleChangementDeJour = true },
                 rappelDuMatin = rappelDuMatin,
                 onRappelDuMatin = { regleRappelDuMatin = true },
                 onExporter = { exporter.launch("ricochet-${LocalDate.now()}.zip") },
@@ -294,9 +295,6 @@ private fun Application(etat: EtatTaches, aDecaler: String?, onDecalageOuvert: (
                     )
                 },
                 onRetour = { navigation.popBackStack() },
-                journee = {
-                    LigneChangementDeJour(changementDeJour, onClick = { regleChangementDeJour = true })
-                },
             )
         }
 

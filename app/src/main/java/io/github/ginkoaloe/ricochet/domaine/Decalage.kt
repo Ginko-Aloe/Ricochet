@@ -39,23 +39,22 @@ val Tache.uniteDeDecalage: UniteDeDecalage
  * deplace l'occurrence manquee la plus recente, et pardonne les precedentes.
  */
 fun Tache.decaler(pas: Int, maintenant: Instant, zone: ZoneId = ZoneId.systemDefault()): Tache? {
-    val suivi = suivi
-    val rang: Int? = suivi?.let { rangVise(it, maintenant) }
-    val actuelle = if (suivi != null) suivi.occurrence(rang!!) else echeance
-    val de = if (suivi != null) suivi.naturelle(rang!!) else echeanceNaturelle
-
-    val base = if (actuelle.isAfter(maintenant)) actuelle else maintenant
-    val vers = when (uniteDeDecalage) {
-        UniteDeDecalage.HEURES -> base.plus(pas.toLong(), ChronoUnit.HOURS)
-        UniteDeDecalage.JOURS -> base.atZone(zone).plusDays(pas.toLong()).toInstant()
+    fun deplacee(actuelle: Instant): Instant {
+        val base = if (actuelle.isAfter(maintenant)) actuelle else maintenant
+        return when (uniteDeDecalage) {
+            UniteDeDecalage.HEURES -> base.plus(pas.toLong(), ChronoUnit.HOURS)
+            UniteDeDecalage.JOURS -> base.atZone(zone).plusDays(pas.toLong()).toInstant()
+        }
     }
+    fun avec(de: Instant, vers: Instant) = copy(decalage = if (vers == de) null else Decalage(de, vers))
 
-    if (suivi != null) {
-        val r = rang!!
-        if (r > 0 && !vers.isAfter(suivi.naturelle(r - 1))) return null
-        if (!vers.isBefore(suivi.naturelle(r + 1))) return null
-    }
-    return copy(decalage = if (vers == de) null else Decalage(de, vers))
+    val suivi = suivi ?: return avec(echeanceNaturelle, deplacee(echeance))
+
+    val rang = rangVise(suivi, maintenant)
+    val vers = deplacee(suivi.occurrence(rang))
+    if (rang > 0 && !vers.isAfter(suivi.duCalendrier(rang - 1))) return null
+    if (!vers.isBefore(suivi.duCalendrier(rang + 1))) return null
+    return avec(suivi.duCalendrier(rang), vers)
 }
 
 /**

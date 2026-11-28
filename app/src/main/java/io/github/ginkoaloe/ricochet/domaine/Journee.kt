@@ -84,7 +84,7 @@ fun Tache.foisAujourdhui(maintenant: Instant, zone: ZoneId, changement: LocalTim
     val due = estDue(maintenant)
     val suivantes = when (val r = rythme) {
         is Rythme.Ricochet -> {
-            fun suivante(apres: Instant) = r.periode.apres(apres, r.zone)
+            fun suivante(apres: Instant) = r.apres(apres)
             generateSequence(suivante(if (due) maintenant else echeance), ::suivante)
                 .takeWhile { it.isBefore(fin) }.count()
         }

@@ -47,7 +47,7 @@ fun Tache.accomplissements(): List<Accomplissement> {
         val tries = historique.sorted()
         tries.mapIndexed { rang, quand ->
             val depart = if (rang == 0) creee else tries[rang - 1]
-            val echeance = ricochet.periode.apres(depart, ricochet.zone)
+            val echeance = ricochet.apres(depart)
             Accomplissement(quand, java.time.Duration.between(echeance, quand).toKotlinDuration())
         }
     }

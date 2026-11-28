@@ -3,7 +3,6 @@ package io.github.ginkoaloe.ricochet.ui
 import io.github.ginkoaloe.ricochet.R
 import io.github.ginkoaloe.ricochet.domaine.UniteDeDecalage
 import java.time.Instant
-import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.absoluteValue
 
@@ -27,14 +26,6 @@ fun libelleDecalee(t: Textes, vers: Instant, zone: ZoneId): String =
 /** « Nouvelle échéance : dimanche 1er nov. à 9 h 30 » : l'apercu de la saisie. */
 fun libelleNouvelleEcheance(t: Textes, echeance: Instant, zone: ZoneId): String =
     t.texte(R.string.nouvelle_echeance, dateEtHeure(t, echeance, zone))
-
-/**
- * La valeur du reglage, avec sa consequence : « Minuit », ou « 3 h · avant, c'est
- * encore la veille ».
- */
-fun libelleChangementDeJour(t: Textes, changement: LocalTime): String =
-    if (changement == LocalTime.MIDNIGHT) t.texte(R.string.minuit)
-    else t.texte(R.string.changement_de_jour_valeur, libelleHeure(t, changement))
 
 private fun dateEtHeure(t: Textes, instant: Instant, zone: ZoneId): String = t.texte(
     R.string.date_et_heure,

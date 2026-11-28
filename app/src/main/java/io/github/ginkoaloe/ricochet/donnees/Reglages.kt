@@ -22,22 +22,28 @@ class Reglages(private val preferences: SharedPreferences) {
      * reactivant. Conservee en minutes depuis minuit.
      */
     var heureDuMatin: LocalTime
-        get() = preferences.getInt(HEURE_DU_MATIN, 8 * 60).let { LocalTime.of(it / 60, it % 60) }
-        set(heure) = preferences.edit().putInt(HEURE_DU_MATIN, heure.hour * 60 + heure.minute).apply()
+        get() = lireHeure(HEURE_DU_MATIN, LocalTime.of(8, 0))
+        set(heure) = ecrireHeure(HEURE_DU_MATIN, heure)
 
     /**
-     * L'heure a laquelle une journee commence, minuit par defaut. En minutes depuis
-     * minuit, comme l'heure du matin.
+     * L'heure a laquelle une journee commence, minuit par defaut.
      *
      * L'ecrire la pose aussitot dans [ChangementDeJour], que le domaine lit : sans quoi
      * le nouveau reglage n'aurait d'effet qu'au prochain chargement des taches.
      */
     var changementDeJour: LocalTime
-        get() = preferences.getInt(CHANGEMENT_DE_JOUR, 0).let { LocalTime.of(it / 60, it % 60) }
+        get() = lireHeure(CHANGEMENT_DE_JOUR, LocalTime.MIDNIGHT)
         set(heure) {
-            preferences.edit().putInt(CHANGEMENT_DE_JOUR, heure.hour * 60 + heure.minute).apply()
+            ecrireHeure(CHANGEMENT_DE_JOUR, heure)
             ChangementDeJour.heure = heure
         }
+
+    /** Une heure est conservee en minutes depuis minuit. */
+    private fun lireHeure(cle: String, defaut: LocalTime): LocalTime =
+        preferences.getInt(cle, defaut.hour * 60 + defaut.minute).let { LocalTime.of(it / 60, it % 60) }
+
+    private fun ecrireHeure(cle: String, heure: LocalTime) =
+        preferences.edit().putInt(cle, heure.hour * 60 + heure.minute).apply()
 
     private companion object {
         const val RAPPEL_DU_MATIN = "rappel_du_matin"
