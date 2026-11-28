@@ -1,6 +1,7 @@
 package io.github.ginkoaloe.ricochet.donnees
 
 import io.github.ginkoaloe.ricochet.domaine.Calendrier
+import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Position
 import io.github.ginkoaloe.ricochet.domaine.Rythme
 import io.github.ginkoaloe.ricochet.domaine.Tache
@@ -101,6 +102,14 @@ class DepotTachesTest {
         depot.enregistrer(listOf(Tache("Pilule", 8.hours, listOf(lundiMidi))))
 
         assertEquals(Rythme.Ricochet(8.hours), depot.charger().single().rythme)
+    }
+
+    @Test
+    fun `une periode en mois survit au stockage`() {
+        depot.enregistrer(listOf(Tache("Filtre", Rythme.Ricochet(Periode.Mois(3)), listOf(lundiMidi))))
+
+        assertEquals(Rythme.Ricochet(Periode.Mois(3)), depot.charger().single().rythme)
+        assertContains(fichier.readText(), "\"periodeMois\": 3")
     }
 
     @Test

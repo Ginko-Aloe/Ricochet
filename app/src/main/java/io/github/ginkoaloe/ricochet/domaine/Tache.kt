@@ -77,7 +77,7 @@ data class Tache(
      */
     val echeance: Instant
         get() = when (rythme) {
-            is Rythme.Ricochet -> depuis.plus(rythme.periode.toJavaDuration())
+            is Rythme.Ricochet -> rythme.periode.apres(depuis, rythme.zone)
             is Rythme.RendezVous -> suivi!!.let { it.occurrence(it.prochaine) }
         }
 
@@ -86,7 +86,7 @@ data class Tache(
      */
     val intervalle: Duration
         get() = when (rythme) {
-            is Rythme.Ricochet -> rythme.periode
+            is Rythme.Ricochet -> rythme.periode.typique
             is Rythme.RendezVous -> suivi!!.let {
                 java.time.Duration.between(it.occurrence(it.prochaine), it.occurrence(it.prochaine + 1))
                     .toKotlinDuration()

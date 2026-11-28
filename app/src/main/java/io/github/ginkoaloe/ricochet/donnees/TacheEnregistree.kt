@@ -1,6 +1,7 @@
 package io.github.ginkoaloe.ricochet.donnees
 
 import io.github.ginkoaloe.ricochet.domaine.Calendrier
+import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Position
 import io.github.ginkoaloe.ricochet.domaine.Rythme
 import io.github.ginkoaloe.ricochet.domaine.Tache
@@ -32,6 +33,8 @@ internal data class TacheEnregistree(
     val id: String,
     val nom: String,
     val periodeSecondes: Long? = null,
+    /** Une periode en mois du calendrier, qu'aucun nombre de secondes ne dit. */
+    val periodeMois: Int? = null,
     val rendezVous: RendezVousEnregistre? = null,
     val historique: List<String> = emptyList(),
     val image: String? = null,
@@ -64,7 +67,8 @@ internal data class RendezVousEnregistre(
 internal fun Tache.enregistrable(): TacheEnregistree = TacheEnregistree(
     id = id,
     nom = nom,
-    periodeSecondes = (rythme as? Rythme.Ricochet)?.periode?.inWholeSeconds,
+    periodeSecondes = ((rythme as? Rythme.Ricochet)?.periode as? Periode.Duree)?.duree?.inWholeSeconds,
+    periodeMois = ((rythme as? Rythme.Ricochet)?.periode as? Periode.Mois)?.nombre,
     rendezVous = (rythme as? Rythme.RendezVous)?.enregistrable(),
     historique = historique.map { it.toString() },
     image = image,
@@ -97,8 +101,9 @@ private fun Rythme.RendezVous.enregistrable(): RendezVousEnregistre {
  */
 internal fun TacheEnregistree.versDomaine(): Tache {
     val accomplissements = historique.map { Instant.parse(it) }
-    require(periodeSecondes == null || rendezVous == null) { "A la fois periode et rendez-vous" }
+    require(listOfNotNull(periodeSecondes, periodeMois, rendezVous).size <= 1) { "Plusieurs rythmes a la fois" }
     val rythme = rendezVous?.versDomaine()
+        ?: periodeMois?.let { Rythme.Ricochet(Periode.Mois(it)) }
         ?: Rythme.Ricochet(requireNotNull(periodeSecondes) { "Ni periode ni rendez-vous" }.seconds)
     return Tache(
         nom = nom,

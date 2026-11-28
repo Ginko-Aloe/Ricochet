@@ -1,6 +1,7 @@
 package io.github.ginkoaloe.ricochet.donnees
 
 import io.github.ginkoaloe.ricochet.domaine.Calendrier
+import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Rythme
 import io.github.ginkoaloe.ricochet.domaine.Tache
 import org.junit.Test
@@ -23,7 +24,7 @@ class ExportCsvTest {
     @Test
     fun `sans historique, il ne reste que l'entete`() {
         assertEquals(
-            "id,tache,date,ecart_heures,periode_heures,type,echeance_soldee\r\n",
+            "id,tache,date,ecart_heures,periode_heures,type,echeance_soldee,periode,evenement\r\n",
             historiqueEnCsv(listOf(Tache("Arroser", 3.days, creee = creation, id = "a"))),
         )
     }
@@ -33,9 +34,9 @@ class ExportCsvTest {
         val tache = Tache("Arroser", 3.days, listOf(apres(5.days), apres(7.days)), creee = creation, id = "a")
         assertEquals(
             listOf(
-                "id,tache,date,ecart_heures,periode_heures,type,echeance_soldee",
-                "a,Arroser,2026-11-07T12:00:00Z,48.00,72.00,ricochet,",
-                "a,Arroser,2026-11-09T12:00:00Z,-24.00,72.00,ricochet,",
+                "id,tache,date,ecart_heures,periode_heures,type,echeance_soldee,periode,evenement",
+                "a,Arroser,2026-11-07T12:00:00Z,48.00,72.00,ricochet,,P3D,fait",
+                "a,Arroser,2026-11-09T12:00:00Z,-24.00,72.00,ricochet,,P3D,fait",
             ),
             lignes(historiqueEnCsv(listOf(tache))),
         )
@@ -52,7 +53,7 @@ class ExportCsvTest {
     fun `un nom avec virgule ou guillemet est protege`() {
         val tache = Tache("Pain, \"bio\"", 1.days, listOf(apres(1.days)), creee = creation, id = "b")
         assertEquals(
-            "b,\"Pain, \"\"bio\"\"\",2026-11-03T12:00:00Z,0.00,24.00,ricochet,",
+            "b,\"Pain, \"\"bio\"\"\",2026-11-03T12:00:00Z,0.00,24.00,ricochet,,P1D,fait",
             lignes(historiqueEnCsv(listOf(tache)))[1],
         )
     }
@@ -66,8 +67,25 @@ class ExportCsvTest {
             creee = Instant.parse("2026-10-10T10:00:00Z"), id = "l",
         )
         assertEquals(
-            "l,Loyer,2026-10-28T17:00:00Z,-87.00,,rendez-vous,2026-11-01T08:00:00Z",
+            "l,Loyer,2026-10-28T17:00:00Z,-87.00,,rendez-vous,2026-11-01T08:00:00Z,,fait",
             lignes(historiqueEnCsv(listOf(tache)))[1],
         )
+    }
+
+    /** Un mois n'a pas de nombre d'heures : `periode_heures` reste vide, `periode` le dit. */
+    @Test
+    fun `une periode en mois s'ecrit en ISO-8601, sans heures`() {
+        val paris = ZoneId.of("Europe/Paris")
+        val tache = Tache(
+            "Filtre", Rythme.Ricochet(Periode.Mois(3), paris), listOf(Instant.parse("2027-02-02T12:00:00Z")),
+            creee = creation, id = "f",
+        )
+        assertEquals("f,Filtre,2027-02-02T12:00:00Z,0.00,,ricochet,,P3M,fait", lignes(historiqueEnCsv(listOf(tache)))[1])
+    }
+
+    @Test
+    fun `une periode en heures s'ecrit en ISO-8601`() {
+        val tache = Tache("Pilule", 8.hours, listOf(apres(8.hours)), creee = creation, id = "p")
+        assertEquals("p,Pilule,2026-11-02T20:00:00Z,0.00,8.00,ricochet,,PT8H,fait", lignes(historiqueEnCsv(listOf(tache)))[1])
     }
 }

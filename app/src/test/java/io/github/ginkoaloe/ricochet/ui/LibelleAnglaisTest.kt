@@ -3,6 +3,7 @@ package io.github.ginkoaloe.ricochet.ui
 import io.github.ginkoaloe.ricochet.domaine.Accomplissement
 import io.github.ginkoaloe.ricochet.domaine.Calendrier
 import io.github.ginkoaloe.ricochet.domaine.EtatEcheance
+import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Position
 import io.github.ginkoaloe.ricochet.domaine.Rythme
 import io.github.ginkoaloe.ricochet.domaine.Tache
@@ -47,6 +48,8 @@ class LibelleAnglaisTest {
         assertEquals("Every 3 days", libellePeriode(en, 3.days))
         assertEquals("Every day", libellePeriode(en, 1.days))
         assertEquals("Every 8 hours", libellePeriode(en, 8.hours))
+        assertEquals("Every month", libellePeriode(en, Periode.Mois(1)))
+        assertEquals("Every 3 months", libellePeriode(en, Periode.Mois(3)))
         assertEquals("4 hours early", libelleEcart(en, (-4).hours))
         assertEquals("On time", libelleEcart(en, 30.seconds))
     }

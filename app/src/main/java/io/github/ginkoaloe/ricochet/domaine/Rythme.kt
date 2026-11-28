@@ -15,13 +15,12 @@ sealed interface Rythme {
     /**
      * L'echeance **glisse** : elle repart du dernier accomplissement, une [periode]
      * plus tard. C'est l'idee meme de l'application.
+     *
+     * @property zone le fuseau ou se compte un mois : fait le 12 a 18 h, du le 12 du
+     *   mois suivant a 18 h, changement d'heure ou non. Sans effet sur une duree.
      */
-    data class Ricochet(val periode: Duration) : Rythme {
-        init {
-            require(periode.isPositive()) {
-                "La periode doit etre strictement positive, recu : $periode"
-            }
-        }
+    data class Ricochet(val periode: Periode, val zone: ZoneId = ZoneId.systemDefault()) : Rythme {
+        constructor(periode: Duration) : this(Periode.Duree(periode))
     }
 
     /**

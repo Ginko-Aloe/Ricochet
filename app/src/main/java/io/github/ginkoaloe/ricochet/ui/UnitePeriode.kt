@@ -2,6 +2,7 @@ package io.github.ginkoaloe.ricochet.ui
 
 import androidx.annotation.StringRes
 import io.github.ginkoaloe.ricochet.R
+import io.github.ginkoaloe.ricochet.domaine.Periode
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -10,17 +11,28 @@ import kotlin.time.Duration.Companion.hours
 enum class UnitePeriode(@StringRes val libelle: Int) {
     HEURES(R.string.unite_heures),
     JOURS(R.string.unite_jours),
-    SEMAINES(R.string.unite_semaines);
+    SEMAINES(R.string.unite_semaines),
+    MOIS(R.string.unite_mois_ricochet);
 
-    fun vers(nombre: Long): Duration = when (this) {
-        HEURES -> nombre.hours
-        JOURS -> nombre.days
-        SEMAINES -> (nombre * 7).days
+    fun vers(nombre: Long): Periode = when (this) {
+        HEURES -> Periode.Duree(nombre.hours)
+        JOURS -> Periode.Duree(nombre.days)
+        SEMAINES -> Periode.Duree((nombre * 7).days)
+        MOIS -> Periode.Mois(nombre.toInt())
     }
 }
 
 /**
- * Decompose une periode dans l'unite ou elle se lit le mieux : on edite « 2 semaines »
+ * Decompose une periode dans l'unite ou elle se lit le mieux. Un mois reste un mois ;
+ * une duree, voir [Duration.decomposer].
+ */
+fun Periode.decomposer(): Pair<Long, UnitePeriode> = when (this) {
+    is Periode.Mois -> nombre.toLong() to UnitePeriode.MOIS
+    is Periode.Duree -> duree.decomposer()
+}
+
+/**
+ * Decompose une duree dans l'unite ou elle se lit le mieux : on edite « 2 semaines »
  * plutot que « 336 heures ». La plus grande unite qui tombe juste l'emporte.
  *
  * En deca de l'heure, la saisie ne sait rien exprimer : une telle periode est ramenee

@@ -4,7 +4,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.days
-import kotlin.time.toJavaDuration
 
 /** Ce qu'une marque du calendrier dit d'une tache, un jour donne. */
 enum class SorteDeMarque {
@@ -65,12 +64,12 @@ fun List<Tache>.agenda(du: LocalDate, au: LocalDate, maintenant: Instant, zone: 
                         .forEach { add(Marque(tache, SorteDeMarque.ECHEANCE, it)) }
                 }
                 is Rythme.Ricochet -> {
-                    val pas = rythme.periode.toJavaDuration()
+                    fun suivante(apres: Instant) = rythme.periode.apres(apres, rythme.zone)
                     val depart = if (due == null) tache.echeance.also {
                         if (dansLaPeriode(it)) add(Marque(tache, SorteDeMarque.ECHEANCE, it))
                     } else maintenant
-                    if (rythme.periode >= 1.days) {
-                        generateSequence(depart.plus(pas)) { it.plus(pas) }
+                    if (rythme.periode.typique >= 1.days) {
+                        generateSequence(suivante(depart), ::suivante)
                             .takeWhile { it.isBefore(fin) }
                             .filter(::dansLaPeriode)
                             .forEach { add(Marque(tache, SorteDeMarque.PROJECTION, it)) }

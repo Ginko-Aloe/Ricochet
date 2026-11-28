@@ -3,7 +3,6 @@ package io.github.ginkoaloe.ricochet.domaine
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
-import kotlin.time.toJavaDuration
 
 /**
  * Ce que le rappel du matin annonce : les taches **en retard**, puis celles qui
@@ -31,8 +30,8 @@ fun Tache.foisAujourdhui(maintenant: Instant, zone: ZoneId): Int {
     val due = estDue(maintenant)
     val suivantes = when (val r = rythme) {
         is Rythme.Ricochet -> {
-            val pas = r.periode.toJavaDuration()
-            generateSequence((if (due) maintenant else echeance).plus(pas)) { it.plus(pas) }
+            fun suivante(apres: Instant) = r.periode.apres(apres, r.zone)
+            generateSequence(suivante(if (due) maintenant else echeance), ::suivante)
                 .takeWhile { it.isBefore(minuit) }.count()
         }
         // Celles d'apres maintenant ; la prochaine en est, si la tache n'est pas due.

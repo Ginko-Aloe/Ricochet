@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Rythme
 import io.github.ginkoaloe.ricochet.domaine.Tache
 import io.github.ginkoaloe.ricochet.domaine.ancre
@@ -82,7 +83,7 @@ fun EcranEdition(
     val depotImages = remember { DepotImages(File(contexte.filesDir, "images")) }
 
     val (nombreInitial, uniteInitiale) = remember(tache) {
-        ((tache?.rythme as? Rythme.Ricochet)?.periode ?: 3.days).decomposer()
+        ((tache?.rythme as? Rythme.Ricochet)?.periode ?: Periode.Duree(3.days)).decomposer()
     }
     var nom by remember(tache) { mutableStateOf(tache?.nom.orEmpty()) }
     var nombre by remember(tache) { mutableStateOf(nombreInitial.toString()) }

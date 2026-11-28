@@ -59,6 +59,7 @@
     <string name="unite_heures">hours</string>
     <string name="unite_jours">days</string>
     <string name="unite_semaines">weeks</string>
+    <string name="unite_mois_ricochet">months</string>
     <string name="explication_ricochet">The next due date will count from each time it is done, never from the previous due date.</string>
     <string name="prochain">Next: %1$s at %2$s</string>
     <string name="choisir_un_jour">Pick at least one day.</string>
@@ -144,6 +145,10 @@
     <plurals name="periode_semaines">
         <item quantity="one">Every week</item>
         <item quantity="other">Every %d weeks</item>
+    </plurals>
+    <plurals name="periode_mois">
+        <item quantity="one">Every month</item>
+        <item quantity="other">Every %d months</item>
     </plurals>
     <string name="motif_date_historique">EEEE, MMMM d, yyyy \'at\' HH:mm</string>
 

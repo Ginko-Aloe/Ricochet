@@ -2,7 +2,6 @@ package io.github.ginkoaloe.ricochet.domaine
 
 import java.time.Instant
 import kotlin.time.Duration
-import kotlin.time.toJavaDuration
 import kotlin.time.toKotlinDuration
 
 /**
@@ -34,10 +33,11 @@ fun Tache.accomplissements(): List<Accomplissement> {
             Accomplissement(quand, java.time.Duration.between(pour, quand).toKotlinDuration(), pour)
         }
     } else {
+        val ricochet = rythme as Rythme.Ricochet
         val tries = historique.sorted()
         tries.mapIndexed { rang, quand ->
             val depart = if (rang == 0) creee else tries[rang - 1]
-            val echeance = depart.plus(intervalle.toJavaDuration())
+            val echeance = ricochet.periode.apres(depart, ricochet.zone)
             Accomplissement(quand, java.time.Duration.between(echeance, quand).toKotlinDuration())
         }
     }

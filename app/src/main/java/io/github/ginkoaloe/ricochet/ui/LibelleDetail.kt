@@ -1,6 +1,7 @@
 package io.github.ginkoaloe.ricochet.ui
 
 import io.github.ginkoaloe.ricochet.R
+import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Tache
 import java.time.Instant
 import java.time.ZoneId
@@ -14,16 +15,19 @@ import kotlin.time.toKotlinDuration
  * pour se tester sans appareil.
  */
 
-/** « Tous les 3 jours », « Toutes les 8 heures », « Chaque semaine ». */
-fun libellePeriode(t: Textes, periode: Duration): String {
+/** « Tous les 3 jours », « Toutes les 8 heures », « Chaque semaine », « Tous les 3 mois ». */
+fun libellePeriode(t: Textes, periode: Periode): String {
     val (nombre, unite) = periode.decomposer()
     val id = when (unite) {
         UnitePeriode.HEURES -> R.plurals.periode_heures
         UnitePeriode.JOURS -> R.plurals.periode_jours
         UnitePeriode.SEMAINES -> R.plurals.periode_semaines
+        UnitePeriode.MOIS -> R.plurals.periode_mois
     }
     return t.pluriel(id, nombre.toInt(), nombre.toInt())
 }
+
+fun libellePeriode(t: Textes, periode: Duration): String = libellePeriode(t, Periode.Duree(periode))
 
 /** « Faite il y a 4 jours », ou « Jamais faite ». */
 fun Tache.libelleDernierAccomplissement(t: Textes, maintenant: Instant): String {

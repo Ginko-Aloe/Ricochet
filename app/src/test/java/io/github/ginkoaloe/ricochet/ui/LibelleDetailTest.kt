@@ -1,5 +1,6 @@
 package io.github.ginkoaloe.ricochet.ui
 
+import io.github.ginkoaloe.ricochet.domaine.Periode
 import io.github.ginkoaloe.ricochet.domaine.Tache
 import org.junit.Test
 import java.time.Instant
@@ -29,6 +30,13 @@ class LibelleDetailTest {
         assertEquals("Chaque jour", libellePeriode(fr, 1.days))
         assertEquals("Chaque heure", libellePeriode(fr, 1.hours))
         assertEquals("Chaque semaine", libellePeriode(fr, 7.days))
+    }
+
+    @Test
+    fun `une periode en mois`() {
+        assertEquals("Chaque mois", libellePeriode(fr, Periode.Mois(1)))
+        assertEquals("Tous les 3 mois", libellePeriode(fr, Periode.Mois(3)))
+        assertEquals("Tous les 3 jours", libellePeriode(fr, Periode.Duree(3.days)))
     }
 
     @Test

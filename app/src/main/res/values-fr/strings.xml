@@ -60,6 +60,7 @@
     <string name="unite_heures">heures</string>
     <string name="unite_jours">jours</string>
     <string name="unite_semaines">semaines</string>
+    <string name="unite_mois_ricochet">mois</string>
     <string name="explication_ricochet">L\'échéance repartira de chaque accomplissement, jamais de l\'échéance précédente.</string>
     <string name="prochain">Prochain : %1$s à %2$s</string>
     <string name="choisir_un_jour">Choisissez au moins un jour.</string>
@@ -154,6 +155,11 @@
         <item quantity="one">Chaque semaine</item>
         <item quantity="many">Toutes les %d semaines</item>
         <item quantity="other">Toutes les %d semaines</item>
+    </plurals>
+    <plurals name="periode_mois">
+        <item quantity="one">Chaque mois</item>
+        <item quantity="many">Tous les %d mois</item>
+        <item quantity="other">Tous les %d mois</item>
     </plurals>
     <string name="motif_date_historique">EEEE d MMMM yyyy \'à\' HH:mm</string>
 
